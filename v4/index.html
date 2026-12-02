@@ -55,7 +55,7 @@
    </div>
   </section>
   <section class="section" id="poolsSection" aria-labelledby="poolsTitle">
-   <div class="panel"><div class="panelhead spread wrap trendhead"><h2 id="poolsTitle">Pool users and GPU waits</h2><div class="trendtools"><div class="seg" id="windowSeg" aria-label="Monitor window"><button data-hours="1" aria-pressed="false">1 h</button><button data-hours="6" class="active" aria-pressed="true">6 h</button><button data-hours="24" aria-pressed="false">24 h</button></div></div></div>
+   <div class="panel"><div class="panelhead spread wrap trendhead"><h2 id="poolsTitle">Pool launch &amp; queue</h2><div class="trendtools"><div class="seg" id="windowSeg" aria-label="Monitor window"><button data-hours="1" aria-pressed="false">1 h</button><button data-hours="6" class="active" aria-pressed="true">6 h</button><button data-hours="24" aria-pressed="false">24 h</button></div></div></div>
     <div class="panelbody"><div class="seg" id="poolMetricSeg" aria-label="Pool metric"><button data-pool-metric="users" class="active" aria-pressed="true">Launching users</button><button data-pool-metric="queue" aria-pressed="false">GPU queue</button><button data-pool-metric="waitingUsers" aria-pressed="false">Waiting users</button></div><div class="chart" id="poolChart"></div><div class="chartlegend" id="poolLegend" aria-label="Toggle resource pools in pool trend"></div></div>
     <div class="paneltail"><span id="poolChartStamp"></span></div>
    </div>
@@ -177,7 +177,8 @@ POOLS.forEach((p,j)=>{
   PROVIDERS.forEach(x=>p.waitingUsersHistoryByProvider[x.id][i]=byProvider[x.id].size);
  });
 });
-const state={range:'24h',pool:'all',provider:'all',hours:6,poolMetric:'users',hiddenOverallPools:new Set(),hiddenPoolLines:new Set(),trend:{type:'template',byType:{template:'tpl-0',image:'image-0'},metric:'launches'},paused:false,countdown:30,now:BASE};
+const defaultHiddenPoolLines=()=>new Set(POOLS.filter(p=>p.id!=='one-click').map(p=>p.id));
+const state={range:'24h',pool:'all',provider:'all',hours:6,poolMetric:'users',hiddenOverallPools:new Set(),hiddenPoolLines:defaultHiddenPoolLines(),trend:{type:'template',byType:{template:'tpl-0',image:'image-0'},metric:'launches'},paused:false,countdown:30,now:BASE};
 const rangeMs=()=>state.range==='24h'?D:state.range==='7d'?7*D:30*D;
 const rangeName=()=>state.range==='24h'?'Last 24 hours':state.range==='7d'?'Last 7 days':'Last 30 days';
 const selectedPools=()=>state.pool==='all'?POOLS:[poolById[state.pool]];
@@ -196,18 +197,18 @@ function svgel(name,attrs,parent,text){const e=document.createElementNS(NS,name)
 function tipOn(e,html){const tip=$('tooltip');tip.innerHTML=html;tip.style.display='block';const r=tip.getBoundingClientRect();tip.style.left=Math.max(8,Math.min(e.clientX+12,innerWidth-r.width-10))+'px';tip.style.top=Math.max(8,Math.min(e.clientY+12,innerHeight-r.height-10))+'px'}
 function tipOff(){$('tooltip').style.display='none'}
 function bindTip(el,html){el.addEventListener('mousemove',e=>tipOn(e,html));el.addEventListener('mouseleave',tipOff);el.addEventListener('focus',()=>{const r=el.getBoundingClientRect();tipOn({clientX:r.x,clientY:r.y+r.height},html)});el.addEventListener('blur',tipOff)}
-function chart(host,labels,rows,series,{height=230,line=false,grouped=false,compact=false,maxY=null,unit='times',title='Trend chart'}={}){
+function chart(host,labels,rows,series,{height=230,line=false,compact=false,maxY=null,unit='times',title='Trend chart'}={}){
  host.innerHTML='';const W=Math.max(host.clientWidth,240),L=compact?30:43,R=8,T=10,B=compact?20:25,Hh=height;
  const svg=svgel('svg',{viewBox:'0 0 '+W+' '+Hh,role:'img','aria-label':title},host);
  svgel('title',{},svg,title);
  svgel('text',{x:L,y:9,fill:css('--muted'),'font-size':10},svg,unit);
- const maxRaw=maxY||Math.max(1,...rows.map(r=>line||grouped?Math.max(...r):sum(r))),step=Math.max(1,Math.ceil(maxRaw/(compact?2:4))),max=step*(compact?2:4),ticks=compact?2:4;
+ const maxRaw=maxY||Math.max(1,...rows.map(r=>line?Math.max(...r):sum(r))),step=Math.max(1,Math.ceil(maxRaw/(compact?2:4))),max=step*(compact?2:4),ticks=compact?2:4;
  for(let i=0;i<=ticks;i++){const y=T+(Hh-T-B)*(1-i/ticks);svgel('line',{x1:L,x2:W-R,y1:y,y2:y,stroke:css('--grid'),'stroke-dasharray':i?'2 4':'none'},svg);svgel('text',{x:L-7,y:y+4,'text-anchor':'end',fill:css('--muted'),'font-size':compact?9:11},svg,String(Math.round(max*i/ticks)))}
  const bw=(W-L-R)/rows.length,scaleY=v=>T+(Hh-T-B)*(1-v/max);
  if(line){
   series.forEach((s,j)=>{let d='';rows.forEach((r,i)=>{d+=(i?'L':'M')+(L+bw*(i+.5)).toFixed(2)+','+scaleY(r[j]).toFixed(2)});const base=Hh-B;if(series.length===1)svgel('path',{d:d+'L'+(L+bw*(rows.length-.5))+','+base+'L'+(L+bw*.5)+','+base+'Z',fill:css(s.color),'fill-opacity':.10},svg);svgel('path',{d,fill:'none',stroke:css(s.color),'stroke-width':2,'stroke-linejoin':'round'},svg)})
  }else{
-  rows.forEach((r,i)=>{let y=Hh-B;r.forEach((v,j)=>{if(!v)return;const h=(Hh-T-B)*v/max;if(grouped){const groupWidth=bw*.82,barWidth=groupWidth/r.length;svgel('rect',{x:L+i*bw+bw*.09+j*barWidth,y:scaleY(v),width:barWidth*.84,height:Math.max(.5,h-.5),fill:css(series[j].color),rx:1},svg)}else{y-=h;svgel('rect',{x:L+i*bw+bw*.19,y,width:bw*.62,height:Math.max(.5,h-.5),fill:css(series[j].color),rx:1},svg)}})})
+  rows.forEach((r,i)=>{let y=Hh-B;r.forEach((v,j)=>{if(!v)return;const h=(Hh-T-B)*v/max;y-=h;svgel('rect',{x:L+i*bw+bw*.19,y,width:bw*.62,height:Math.max(.5,h-.5),fill:css(series[j].color),rx:1},svg)})})
  }
  rows.forEach((r,i)=>{
   if(i===0||i===rows.length-1||(!compact&&i%Math.ceil(rows.length/8)===0)||compact&&i===Math.floor(rows.length/2)){svgel('text',{x:L+bw*(i+.5),y:Hh-4,'text-anchor':'middle',fill:css('--muted'),'font-size':compact?9:11},svg,labels[i])}
@@ -254,7 +255,7 @@ function renderTrend(){
 function renderPools(){
  const allPools=selectedPools(),ps=allPools.filter(p=>!state.hiddenPoolLines.has(p.id)),count=12,width=state.hours*H/count,step=state.hours*12/count,metric=state.poolMetric;
  const labels=Array.from({length:count},(_,i)=>clock(BASE-(count-1-i)*width));
- const specs={users:{label:'Launching users',unit:'users',source:'flow'},queue:{label:'GPU queue',unit:'instances',source:'snapshot'},waitingUsers:{label:'Waiting users',unit:'users',source:'snapshot'}};
+ const specs={users:{label:'Launching users',unit:'users / pool',source:'flow'},queue:{label:'GPU queue',unit:'instances',source:'snapshot'},waitingUsers:{label:'Waiting users',unit:'users / pool',source:'snapshot'}};
  const spec=specs[metric];
  const values=ps.map(p=>{
   if(metric==='queue'||metric==='waitingUsers'){
@@ -264,7 +265,7 @@ function renderPools(){
   const filtered=EVENTS.filter(e=>e.poolId===p.id&&(state.provider==='all'||e.provider===state.provider));
   return buckets(filtered,count,width).map(bucket=>new Set(bucket.map(e=>e.user)).size);
  });
- if(ps.length)chart($('poolChart'),labels,labels.map((_,i)=>values.map(v=>v[i])),ps.map(p=>({name:p.name,color:p.color})),{height:300,grouped:metric!=='queue',title:spec.label+' by resource pool',unit:spec.unit});
+ if(ps.length)chart($('poolChart'),labels,labels.map((_,i)=>values.map(v=>v[i])),ps.map(p=>({name:p.name,color:p.color})),{height:300,title:spec.label+' by resource pool',unit:spec.unit});
  else $('poolChart').innerHTML='<div class="chartempty">Select a resource pool below</div>';
  renderPoolLegend($('poolLegend'),allPools,state.hiddenPoolLines,renderPools);
  $('poolChartStamp').textContent=(state.hours===1?'5 min':state.hours===6?'30 min':'2 h')+' '+spec.source+' · '+providerLabel();
@@ -313,20 +314,20 @@ function setPressed(group,key,value){$(group).querySelectorAll('button').forEach
 $('poolFilter').innerHTML='<option value="all">All pools</option>'+POOLS.map(p=>'<option value="'+p.id+'">'+p.name+'</option>').join('');
 $('providerFilter').innerHTML='<option value="all">All Providers</option>'+PROVIDERS.map(p=>'<option value="'+p.id+'">'+p.name+'</option>').join('');
 $('providerFilter').onchange=e=>{state.provider=e.target.value;render()};
-$('poolFilter').onchange=e=>{state.pool=e.target.value;render()};
+$('poolFilter').onchange=e=>{state.pool=e.target.value;if(state.pool!=='all')state.hiddenPoolLines.delete(state.pool);render()};
 $('rangeSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{state.range=b.dataset.range;setPressed('rangeSeg','range',state.range);renderKpis();renderTrend();renderEntityTrend();renderDuration()});
 $('windowSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{state.hours=+b.dataset.hours;setPressed('windowSeg','hours',state.hours);renderPools()});
 $('poolMetricSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{state.poolMetric=b.dataset.poolMetric;setPressed('poolMetricSeg','poolMetric',state.poolMetric);renderPools()});
 $('entityTypeSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>selectTrendEntity(b.dataset.entityType,state.trend.byType[b.dataset.entityType]));
 $('entityMetricSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{state.trend.metric=b.dataset.entityMetric;renderEntityTrend()});
 $('entityTrendSelect').onchange=e=>selectTrendEntity(state.trend.type,e.target.value);
-$('resetBtn').onclick=()=>{state.range='24h';state.pool='all';state.provider='all';state.hours=6;state.poolMetric='users';state.hiddenOverallPools.clear();state.hiddenPoolLines.clear();state.trend={type:'template',byType:{template:'tpl-0',image:'image-0'},metric:'launches'};$('poolFilter').value='all';$('providerFilter').value='all';setPressed('rangeSeg','range','24h');setPressed('windowSeg','hours',6);setPressed('poolMetricSeg','poolMetric','users');render();toast('Default filters restored')};
+$('resetBtn').onclick=()=>{state.range='24h';state.pool='all';state.provider='all';state.hours=6;state.poolMetric='users';state.hiddenOverallPools.clear();state.hiddenPoolLines=defaultHiddenPoolLines();state.trend={type:'template',byType:{template:'tpl-0',image:'image-0'},metric:'launches'};$('poolFilter').value='all';$('providerFilter').value='all';setPressed('rangeSeg','range','24h');setPressed('windowSeg','hours',6);setPressed('poolMetricSeg','poolMetric','users');render();toast('Default filters restored')};
 $('moreAnalysis').addEventListener('toggle',renderDuration);
 $('themeBtn').onclick=()=>{const light=document.documentElement.dataset.theme!=='light';document.documentElement.dataset.theme=light?'light':'dark';$('themeBtn').textContent=light?'Dark mode':'Light mode';render()};
 $('closeDialog').onclick=()=>$('detailDialog').close();
 $('detailDialog').addEventListener('click',e=>{if(e.target===$('detailDialog')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close()}});
 $('detailDialog').addEventListener('close',tipOff);
-$('definitionsBtn').onclick=()=>openDialog('Metric definitions and scope',"<p>This is an interactive mock of Option A, version 4. All data is simulated and does not represent production. Manual and automatic refresh only advance the demo timestamp; sample counts remain stable.</p><ul><li><b>Resource pools:</b> One-click, HF, Workshop, and other scheduling labels reflect the pool selected by an instance at launch.</li><li><b>Provider:</b> The user's sign-in method. Read auth_provider first, then provider. Persist the value at request time. The filter applies to current-site launch, queue, running, template, image, and billed usage metrics; node health and shared capacity remain pool-wide.</li><li><b>Scope:</b> Current-site activity plus the health of supporting pools. Date range applies to historical launches, usage, and entity trends. Runtime and health show a current snapshot.</li><li><b>Launching users:</b> Distinct users with a persisted launch request in each time bucket.</li><li><b>Waiting users:</b> Distinct users in each sampled GPU-wait snapshot; queue depth counts requests.</li><li><b>Runtime stages:</b> Waiting for GPU, starting, and running are mutually exclusive. Queue records, launch jobs, and running instances for the same request count once.</li><li><b>Shared capacity:</b> Deduplicate shared nodes. Allocation includes all workloads on relevant nodes. Schedulable free GPUs exclude NotReady, quarantined, cordoned, and pressure nodes. Pool capacities cannot be summed.</li><li><b>Success rate:</b> Success / (success + failure). Pending, cancelled, and unknown results are separate. Production needs durable historical outcome evidence.</li><li><b>Durations:</b> Use valid timestamps only. Median session duration covers ended instances. P95 shows sample coverage.</li><li><b>Billed GPU-hours:</b> Sum billing events independently of session duration.</li><li><b>Production integration:</b> China-site launches and charges come from remote tables. Pool-level historical queue curves require sampling. Health must come from the execution cluster, not the site manager cluster.</li></ul>");
+$('definitionsBtn').onclick=()=>openDialog('Metric definitions and scope',"<p>This is an interactive mock of Option A, version 4. All data is simulated and does not represent production. Manual and automatic refresh only advance the demo timestamp; sample counts remain stable.</p><ul><li><b>Resource pools:</b> One-click, HF, Workshop, and other scheduling labels reflect the pool selected by an instance at launch.</li><li><b>Provider:</b> The user's sign-in method. Read auth_provider first, then provider. Persist the value at request time. The filter applies to current-site launch, queue, running, template, image, and billed usage metrics; node health and shared capacity remain pool-wide.</li><li><b>Scope:</b> Current-site activity plus the health of supporting pools. Date range applies to historical launches, usage, and entity trends. Runtime and health show a current snapshot.</li><li><b>Launching users:</b> Distinct users with a persisted launch request in each pool and time bucket. A user active in two pools contributes to both stacked segments.</li><li><b>Waiting users:</b> Distinct users in each pool snapshot; queue depth counts requests. The stacked user total is not deduplicated across pools.</li><li><b>Runtime stages:</b> Waiting for GPU, starting, and running are mutually exclusive. Queue records, launch jobs, and running instances for the same request count once.</li><li><b>Shared capacity:</b> Deduplicate shared nodes. Allocation includes all workloads on relevant nodes. Schedulable free GPUs exclude NotReady, quarantined, cordoned, and pressure nodes. Pool capacities cannot be summed.</li><li><b>Success rate:</b> Success / (success + failure). Pending, cancelled, and unknown results are separate. Production needs durable historical outcome evidence.</li><li><b>Durations:</b> Use valid timestamps only. Median session duration covers ended instances. P95 shows sample coverage.</li><li><b>Billed GPU-hours:</b> Sum billing events independently of session duration.</li><li><b>Production integration:</b> China-site launches and charges come from remote tables. Pool-level historical queue curves require sampling. Health must come from the execution cluster, not the site manager cluster.</li></ul>");
 $('pauseBtn').onclick=()=>{state.paused=!state.paused;renderClock()};
 function refresh(manual=false){state.now+=30000;state.countdown=30;renderClock();if(manual)toast('Demo timestamp refreshed; sample counts remain unchanged')}
 $('refreshBtn').onclick=()=>refresh(true);
