@@ -213,11 +213,12 @@ main{max-width:1800px;width:100%;min-width:0;padding:20px 24px 32px}
     return Array.from({length:state.to-state.from+1},(_,k)=>state.from+k);
   }
   function periodTrend(values) {
-    if(values.length<2)return values;
-    const midpoint=(values.length-1)/2, mean=sum(values)/values.length;
-    const squaredDistance=sum(values.map((_,i)=>(i-midpoint)**2));
-    const slope=sum(values.map((value,i)=>(i-midpoint)*(value-mean)))/squaredDistance;
-    return values.map((_,i)=>Math.max(0,Math.round(mean+(i-midpoint)*slope)));
+    const observed=values.flatMap((value,i)=>value==null?[]:[{value,i}]);
+    if(observed.length<2)return values;
+    const midpoint=sum(observed.map(p=>p.i))/observed.length, mean=sum(observed.map(p=>p.value))/observed.length;
+    const squaredDistance=sum(observed.map(p=>(p.i-midpoint)**2));
+    const slope=sum(observed.map(p=>(p.i-midpoint)*(p.value-mean)))/squaredDistance;
+    return values.map((value,i)=>value==null?null:Math.max(0,Math.round(mean+(i-midpoint)*slope)));
   }
   function latestSample(values,indices,unit) {
     const position=values.findLastIndex(value=>value!=null);
@@ -328,18 +329,17 @@ main{max-width:1800px;width:100%;min-width:0;padding:20px 24px 32px}
   }
   function renderEntity(indices,gaps) {
     const kind=state.kind, selection=get('entity').value;
+    const points=measure=>indices.map(i=>ready(i,gaps)?measure(i):null);
     get('breakdown-control').hidden=selection!=='all';
     let rows;
     if(selection==='all') {
-      rows=get('breakdown').checked?entities[kind].map((name,j)=>series(name,colorBy[j],indices.map(i=>entityValues(i,kind)[j]),'bar')):[];
-      rows.push(series('All active instances',rows.length?'blue':'cyan',indices.map(entityTotal)));
+      rows=get('breakdown').checked?entities[kind].map((name,j)=>series(name,colorBy[j],points(i=>entityValues(i,kind)[j]),'bar')):[];
+      rows.push(series('All active instances',rows.length?'blue':'cyan',points(entityTotal)));
     } else {
-      const j=Number(selection), values=indices.map(i=>entityValues(i,kind)[j]);
+      const j=Number(selection), values=points(i=>entityValues(i,kind)[j]);
       rows=[series(entities[kind][j],'cyan',values,'bar'),series('Period trend','orange',periodTrend(values))];
     }
-    if(gaps)rows=rows.map(r=>({...r,values:indices.map(()=>null)}));
-    chart('entity-plot',indices,rows,
-      {unit:'instances',stack:true,empty:'Daily active instance counts pending',legendScope:'entity|'+kind+'|'+selection});
+    chart('entity-plot',indices,rows,{unit:'instances',stack:true,legendScope:'entity|'+kind+'|'+selection});
   }
   function renderOps(indices,gaps) {
     const names=['Success','Failed','Pending'], colors=['cyan','red','orange'];
