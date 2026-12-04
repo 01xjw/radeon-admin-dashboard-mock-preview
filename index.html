@@ -2,339 +2,414 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <title>Radeon Cloud · Dashboard</title>
 <style>
-:root{--bg:#101112;--panel:#191b1d;--panel2:#202326;--ink:#f0f1f2;--sub:#b4b9bf;--muted:#9299a1;--line:#303439;--grid:#2a2e33;--blue:#63a5f7;--green:#52c49a;--amber:#e9b55b;--red:#ee8284;--purple:#ae98e9;--cyan:#59bdcb;--orange:#dd986c;--shadow:0 16px 56px #0005;--sider:196px}
-:root[data-theme=light]{--bg:#f3f5f7;--panel:#fff;--panel2:#f0f3f6;--ink:#19212c;--sub:#4b5868;--muted:#637083;--line:#dbe1e8;--grid:#e7ecf1;--blue:#236fc9;--green:#13835e;--amber:#956300;--red:#bd3944;--purple:#7750bf;--cyan:#137e8c;--orange:#a46128;--shadow:0 16px 56px #172d4920}
-*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:92px}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}button,input,select{font:inherit}button,a,input,select,summary{outline-offset:4px}button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--blue)}button{cursor:pointer}button:disabled{opacity:.35;cursor:default}a{color:inherit;text-decoration:none}button{color:var(--sub)}button:hover:not(:disabled){color:var(--ink)}button,.panel,select,input{transition:background .15s,border-color .15s}button.active{color:var(--ink)}h1,h2,h3,p{margin:0}h1{font-size:28px;letter-spacing:-.7px}h2{font-size:19px;letter-spacing:-.3px}h3{font-size:16px}small,.small{font-size:13px;color:var(--muted)}.muted{color:var(--muted)}.sub{color:var(--sub)}.num{font-variant-numeric:tabular-nums}.green{color:var(--green)}.amber{color:var(--amber)}.red{color:var(--red)}.blue{color:var(--blue)}.flex{display:flex;align-items:center;gap:12px}.wrap{flex-wrap:wrap}.spread{display:flex;align-items:center;justify-content:space-between;gap:16px}.spacer{flex:1}.eyebrow{font-size:12px;letter-spacing:1.1px;color:var(--muted);text-transform:uppercase}
-.sidebar{position:fixed;inset:0 auto 0 0;width:var(--sider);background:var(--panel);border-right:1px solid var(--line);padding:25px 14px;display:flex;flex-direction:column;z-index:20}.brand{display:flex;align-items:center;gap:11px;padding:0 9px}.brandmark{width:24px;height:24px;border:5px solid var(--ink);border-left-color:transparent;transform:rotate(-45deg)}.brand strong{font-size:13px;letter-spacing:1.1px;display:block}.brand span{font-size:11px;letter-spacing:.7px;color:var(--muted)}.navcaption{padding:27px 12px 9px;font-size:11px;letter-spacing:1.1px;color:var(--muted)}.navitem{display:flex;align-items:center;gap:11px;padding:9px 12px;color:var(--sub);font-size:14px;border-radius:6px;margin:2px 0}.navitem.active{background:color-mix(in srgb,var(--blue) 12%,transparent);color:var(--blue)}.navicon{width:17px;font-size:17px;text-align:center;color:var(--muted)}.navitem.active .navicon{color:var(--blue)}.sidenote{margin-top:auto;padding:16px 10px 0;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
-.workspace{margin-left:var(--sider)}.topnav{height:58px;border-bottom:1px solid var(--line);padding:0 30px;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);background:var(--panel)}.topnav b{font-weight:500;color:var(--sub)}.sitebadge{border:1px solid var(--line);padding:2px 8px;border-radius:4px;font-size:12px;color:var(--sub)}main{padding:28px 30px 48px;max-width:1740px;margin:auto}.pagehead{margin-bottom:20px;align-items:flex-start}.pagehead p{font-size:14px;color:var(--muted);margin-top:6px}.badge{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:5px;padding:3px 8px;font-size:12px;white-space:nowrap;color:var(--sub);background:var(--panel2)}.badge.demo{color:var(--amber);border-color:color-mix(in srgb,var(--amber) 28%,var(--line))}.statusdot{width:6px;height:6px;display:inline-block;border-radius:50%;background:var(--green)}.btn{border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:7px 12px;font-size:14px;white-space:nowrap}.btn:hover{background:var(--panel2)}.btn.tertiary{background:transparent;border-color:transparent}.btn.sm{font-size:13px;padding:4px 10px}.linkbtn{background:none;border:0;color:var(--blue);font-size:14px;padding:0;text-align:left}.seg{display:inline-flex;background:var(--bg);padding:3px;border:1px solid var(--line);border-radius:7px}.seg button{border:0;border-radius:4px;background:none;padding:5px 12px;font-size:13px;white-space:nowrap}.seg button.active{background:var(--panel2);box-shadow:0 1px 4px #0001}.filters{position:sticky;top:0;z-index:15;padding:12px 16px;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 12px #0001;margin-bottom:14px}.filterlabel{font-size:13px;color:var(--muted)}select,input{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:6px 10px;font-size:14px}select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%238a929e' stroke-width='1.5'%3E%3Cpath d='m4 5 3 3 3-3'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center;padding-right:30px}input::placeholder{color:var(--muted)}.alerts{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:color-mix(in srgb,var(--amber) 5%,var(--panel));border:1px solid color-mix(in srgb,var(--amber) 24%,var(--line));padding:9px 14px;border-radius:7px;font-size:13px;margin-bottom:18px}.alerts button{font-size:13px;background:none;border:0;padding:2px 0;text-align:left}.sep{height:14px;width:1px;background:var(--line)}
-.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:22px}.panel,.kpi{background:var(--panel);border:1px solid var(--line);border-radius:9px}.kpi{padding:17px 19px;text-align:left;color:var(--ink)}.kpi label{font-size:14px;color:var(--sub);pointer-events:none}.period{font-size:11px;color:var(--muted);letter-spacing:.4px}.kpi .value{font-size:35px;font-weight:650;line-height:1.3;letter-spacing:-.7px;margin:8px 0 10px}.kpi .meta{font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;display:flex;justify-content:space-between;gap:8px}.kpi .meta b{font-weight:500;color:var(--sub)}.section{margin:24px 0;scroll-margin-top:90px}.sectionhead{margin-bottom:12px;align-items:flex-end}.sectionhead p{color:var(--muted);font-size:13px;margin-top:3px}.panelhead{padding:17px 20px 12px}.panelbody{padding:0 20px 16px}.chart{width:100%;overflow:hidden}.chart svg{display:block;width:100%}.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--sub)}.legend i{width:8px;height:8px;display:inline-block;border-radius:2px;margin-right:6px}.supportstats{display:flex;gap:24px;font-size:13px;color:var(--muted)}.supportstats b{color:var(--ink);font-weight:600;margin-left:7px;font-variant-numeric:tabular-nums}.paneltail{border-top:1px solid var(--line);padding:11px 20px;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.poolcard{padding:16px 18px 12px;border-top:2px solid var(--poolcolor)}.pooltitle{display:flex;align-items:center;gap:8px}.pooltitle h3{font-size:16px}.pooltitle .poolname{color:var(--poolcolor)}.poolstats{display:grid;grid-template-columns:repeat(3,1fr);margin:14px 0 9px}.poolstats>div+div{border-left:1px solid var(--line);padding-left:18px}.poolstats label{font-size:12px;color:var(--muted);display:block}.poolstats b{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}.minilabel{font-size:11px;color:var(--muted);display:flex;justify-content:space-between;margin-top:5px}.poolfoot{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:10px;margin-top:7px;font-size:12px;color:var(--muted)}.poolfoot b{color:var(--sub);font-weight:500}.pager{display:flex;align-items:center;gap:8px;justify-content:flex-end;font-size:13px;color:var(--muted)}.pages{display:flex;gap:4px}.pages button{min-width:29px;height:28px;border:1px solid var(--line);border-radius:4px;background:transparent;font-size:12px}.pages button.active{border-color:var(--blue);color:var(--blue);background:color-mix(in srgb,var(--blue) 10%,transparent)}.poolfooter{margin-top:12px}.healthgrid{display:grid;grid-template-columns:1fr 1.25fr;gap:14px}.capacity{padding:19px 20px}.capnumber{font-size:31px;font-weight:650;letter-spacing:-.5px}.capnumber span{font-size:13px;color:var(--muted);font-weight:400;letter-spacing:0;margin-left:7px}.capacitybar{height:14px;display:flex;gap:2px;border-radius:4px;overflow:hidden;margin:13px 0}.capacitybar span{min-width:0}.caplegend{display:flex;flex-direction:column;gap:7px;font-size:13px}.caplegend div{display:flex;justify-content:space-between}.caplegend i{width:8px;height:8px;border-radius:2px;display:inline-block;margin-right:8px}.nodes{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px}.node{background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:8px 3px;color:var(--sub);font-size:11px;text-align:center;min-width:0}.node.affected{border-color:color-mix(in srgb,var(--red) 48%,var(--line));background:color-mix(in srgb,var(--red) 7%,var(--panel));color:var(--red)}.node.maintenance{border-color:color-mix(in srgb,var(--amber) 40%,var(--line));color:var(--amber)}.slots{display:flex;justify-content:center;gap:2px;margin-top:5px}.slots i{height:6px;width:5px;border-radius:1px;background:var(--line)}.slots i.used{background:var(--blue)}.healthlist{margin-top:14px}.scrolltable{width:100%;overflow:auto}table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;white-space:nowrap}th{background:var(--panel2);color:var(--muted);font-size:12px;font-weight:500;text-align:left;position:sticky;top:0;z-index:2;height:38px;border-bottom:1px solid var(--line);padding:8px 16px}td{border-bottom:1px solid var(--line);padding:11px 16px;vertical-align:middle;height:45px}tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:color-mix(in srgb,var(--blue) 3%,transparent)}th.r,td.r{text-align:right;font-variant-numeric:tabular-nums}th button{font-size:inherit;color:inherit;background:none;border:0;padding:0}th button.active{color:var(--blue)}.tag{font-size:11px;border:1px solid var(--line);border-radius:4px;padding:2px 6px;color:var(--muted);white-space:nowrap;display:inline-block;line-height:1.4}.tag.warn{color:var(--amber);border-color:color-mix(in srgb,var(--amber) 25%,var(--line))}.tag.bad{color:var(--red);border-color:color-mix(in srgb,var(--red) 25%,var(--line))}.tag.good{color:var(--green);border-color:color-mix(in srgb,var(--green) 25%,var(--line))}.tabletools{display:flex;align-items:center;gap:8px}.tabletools input{width:240px}.datapanel .scrolltable{height:469px}.datapanel table{min-width:1050px}.datapanel .panelhead{padding-bottom:15px}.datafoot{border-top:1px solid var(--line);padding:11px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;color:var(--muted)}.namebutton{font-size:13px;font-weight:500;color:var(--ink);background:none;border:0;padding:0;text-align:left;max-width:310px;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}.namebutton:hover{color:var(--blue)!important}.rowmeta{font-size:11px;color:var(--muted);line-height:1.5;margin-top:2px}.result{font-size:12px;display:flex;gap:8px;justify-content:flex-end}.empty{text-align:center;color:var(--muted);height:180px}.count{font-size:12px;font-weight:400;color:var(--muted);margin-left:7px}.note{font-size:12px;color:var(--muted)}details{border:1px solid var(--line);border-radius:8px;background:var(--panel);margin-top:20px}summary{cursor:pointer;padding:14px 18px;font-size:14px;color:var(--sub)}summary small{margin-left:12px}details .panelbody{padding-top:5px}.foot{margin-top:28px;color:var(--muted);font-size:12px;display:flex;gap:15px;justify-content:space-between;flex-wrap:wrap}.tooltip{position:fixed;z-index:100;pointer-events:none;display:none;max-width:300px;padding:10px 12px;border:1px solid var(--line);background:var(--panel2);border-radius:6px;box-shadow:var(--shadow);font-size:12px;color:var(--sub)}.tooltip strong{color:var(--ink);display:block;margin-bottom:4px}.tooltip .tiprow{display:flex;justify-content:space-between;gap:24px}.tooltip i{width:7px;height:7px;display:inline-block;margin-right:6px}dialog{color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);width:min(920px,calc(100vw - 32px));padding:0;max-height:85vh}dialog::backdrop{background:#0009;backdrop-filter:blur(3px)}.dialoghead{padding:20px 23px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel);z-index:5}.dialogbody{padding:20px 23px;overflow:auto}.dialogbody p{font-size:14px;color:var(--sub);margin-bottom:13px}.dialogbody ul{padding-left:20px;color:var(--sub);font-size:14px}.dialogbody li{margin:10px 0}.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);border:1px solid var(--line);background:var(--panel2);padding:9px 16px;border-radius:6px;box-shadow:var(--shadow);font-size:13px;z-index:120;display:none}
-.chartlegend{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 0 1px}.chartlegend button{border:1px solid var(--line);border-radius:5px;background:var(--panel);padding:4px 9px;font-size:12px;color:var(--sub)}.chartlegend button[aria-pressed="true"]{border-color:color-mix(in srgb,var(--series-color) 54%,var(--line));color:var(--ink);background:color-mix(in srgb,var(--series-color) 12%,var(--panel))}.chartlegend button[aria-pressed="false"]{opacity:.5}.chartlegend .showall{color:var(--blue);border-color:transparent;background:transparent}.chartlegend i{width:8px;height:8px;display:inline-block;border-radius:2px;margin-right:6px;background:var(--series-color)}.chartempty{height:250px;display:grid;place-items:center;color:var(--muted);font-size:13px}.trendtools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.trendtools select{max-width:min(390px,100%)}.trendhead{gap:12px}.selectedrow{background:color-mix(in srgb,var(--blue) 8%,transparent)}.namebutton[aria-current="true"]{color:var(--blue)}
-@media(min-width:1650px){.nodes{grid-template-columns:repeat(8,1fr)}}
-@media(max-width:1150px){:root{--sider:172px}main{padding:22px 20px}.healthgrid{grid-template-columns:1fr}.nodes{grid-template-columns:repeat(8,1fr)}.topnav{padding:0 20px}.kpi{padding:14px}.kpi .meta{display:block}.kpi .meta span{display:block}.supportstats{gap:12px}.pagehead h1{font-size:25px}}
-@media(max-width:820px){:root{--sider:0px}.sidebar{display:none}.grid2{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}main{padding:18px 14px}.topnav{padding:0 14px}.pagehead{flex-wrap:wrap}.pagehead .flex{flex-wrap:wrap}.filters{gap:10px}.filters .spacer{display:none}.filters .refreshgroup{margin-left:auto}.sectionhead{flex-wrap:wrap}.panelhead.spread{flex-wrap:wrap}.supportstats{flex-wrap:wrap}.nodes{grid-template-columns:repeat(6,1fr)}.tabletools input{width:180px}.datafoot{flex-wrap:wrap}.poolstats>div+div{padding-left:12px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+:root{color-scheme:dark;--bg:#0d0d0f;--surface:#151517;--inset:#1c1c20;--edge:#36363e;--grid:#292930;--text:#edf0f5;--muted:#a4adbd;--selected:#142b31;--cyan:#00bbda;--teal:#43c59e;--orange:#ed984f;--purple:#a996f7;--red:#f07879;--blue:#83aaff;--gray:#929caa;--nav:202px}
+:root[data-theme=light]{color-scheme:light;--bg:#f5f5f7;--surface:#fff;--inset:#f3f4f7;--edge:#d9dce4;--grid:#e6e8ed;--text:#1c222e;--muted:#505d71;--selected:#e2f1f4;--cyan:#007f97;--teal:#007d63;--orange:#9e4d12;--purple:#654cb6;--red:#af3b44;--blue:#315ab8;--gray:#69768a}
+*{box-sizing:border-box} html{scroll-behavior:smooth;scroll-padding-top:82px}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select{font:inherit;color:inherit} button,select,input[type=date]{min-height:34px;background:var(--surface);border:1px solid var(--edge);border-radius:3px;padding:5px 9px}
+button,select,input[type=date]{cursor:pointer} button:hover,select:hover{border-color:var(--cyan)}
+a,button,input,select{outline-offset:3px} :focus-visible{outline:2px solid var(--cyan)}
+[hidden]{display:none!important} h1,h2,h3,p{margin:0} h1{font-size:21px;letter-spacing:.045em} h2{font-size:13px;font-weight:600;color:var(--muted)} h3{font-size:16px;font-weight:650}
+.shell{min-height:100vh;display:grid;grid-template-columns:var(--nav) minmax(0,1fr)}
+.sidebar{background:var(--surface);border-right:1px solid var(--edge);padding:16px 10px;position:sticky;top:0;height:100vh}
+.brand{font-size:17px;font-weight:700;letter-spacing:.065em;line-height:1.1;padding:0 5px}
+.console{font-size:13px;color:var(--muted);padding:3px 5px 15px}
+.side-nav{display:grid;gap:3px}.side-nav>*{padding:7px 8px;font-size:13px;color:var(--muted)}
+.side-nav [aria-current]{background:var(--selected);border-radius:5px;color:var(--text);font-weight:650}
+.side-nav .nav-group{font-size:12px;border-top:1px solid var(--grid);margin-top:5px;color:var(--text);font-weight:650}
+main{max-width:1800px;width:100%;min-width:0;padding:20px 24px 32px}
+.page-title,.toolbar,.card-header{display:flex;justify-content:space-between;align-items:center;gap:8px 14px;flex-wrap:wrap}
+.page-title{margin-bottom:12px}
+.scope,.secondary,summary{color:var(--muted);font-size:12px} .scope{font-variant-numeric:tabular-nums}
+.toolbar{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0 10px;border-bottom:1px solid var(--edge);margin-bottom:15px}
+.row,.controls,.product-nav,.segment{display:flex;align-items:center;gap:6px 9px;flex-wrap:wrap}
+.product-nav a{color:var(--muted);text-decoration:none;border:1px solid var(--edge);background:var(--surface);border-radius:3px;padding:5px 9px;font-size:12px}
+.product-nav a:hover{color:var(--text);border-color:var(--cyan)}
+.product-nav a[aria-current]{background:var(--selected);border-color:var(--cyan);color:var(--text);font-weight:650}
+.controls label{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:12px;max-width:100%;min-width:0}
+.controls label select,.controls label input{min-width:0}
+.segment{gap:0}.segment button{border-radius:0;margin-left:-1px;font-size:12px}.segment button:first-child{border-radius:3px 0 0 3px;margin-left:0}.segment button:last-child{border-radius:0 3px 3px 0}
+.segment button[aria-pressed=true]{background:var(--inset);color:var(--text);border-color:var(--muted);position:relative}
+.segment button[aria-pressed=false]{color:var(--muted)}
+.segment button[aria-pressed=false]:hover{color:var(--text)}
+.group{display:grid;gap:12px;margin-bottom:23px;min-width:0}
+.card{background:var(--surface);border:1px solid var(--edge);min-width:0}
+.card-header{padding:11px 14px;border-bottom:1px solid var(--grid)}
+.title-row{display:flex;align-items:baseline;gap:7px 14px;flex-wrap:wrap}
+.summary{color:var(--text);font-size:14px;font-weight:650;font-variant-numeric:tabular-nums}
+.card-body{padding:8px 13px 12px;min-width:0}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-width:0}
+.plot{position:relative;min-width:0;min-height:195px}.plot svg{display:block;width:100%;overflow:visible}
+.chart-grid{stroke:var(--grid);stroke-width:1}.axis-text{fill:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}
+.legend{display:flex;justify-content:center;align-items:center;gap:2px 8px;flex-wrap:wrap;min-height:27px}
+.legend button{border:0;background:transparent;padding:3px 3px;min-height:25px;font-size:11px;display:inline-flex;align-items:center;gap:5px;color:var(--muted)}
+.legend button[aria-pressed=false]{opacity:.48}.legend button:hover{color:var(--text)}
+.legend i,.tip i{width:8px;height:8px;border-radius:2px;flex:none}
+.tip{position:absolute;pointer-events:none;z-index:2;background:var(--inset);border:1px solid var(--edge);padding:7px 9px;min-width:125px;max-width:100%;font-size:12px;box-shadow:0 3px 12px #0003;line-height:1.35}
+.tip time{display:block;color:var(--muted);margin-bottom:4px}.tip span{display:flex;align-items:center;gap:5px;white-space:nowrap}.tip b{margin-left:auto;font-variant-numeric:tabular-nums}
+.empty{min-height:195px;display:grid;place-content:center;text-align:center;color:var(--muted);font-size:13px}
+.jump-back{color:var(--cyan);font-size:12px;text-decoration:none}
+@media(max-width:960px){:root{--nav:168px} main{padding-inline:16px}}
+@media(max-width:760px){.shell{display:block}.sidebar{display:none}main{padding:14px 12px 24px}.pair{grid-template-columns:minmax(0,1fr)}html{scroll-padding-top:118px}.toolbar{gap:8px}.controls{gap:5px 7px}}
+@media(max-width:400px){.card-header{padding:9px}.card-body{padding:7px 8px 10px}.segment button{font-size:11px;padding-inline:6px}.scope{font-size:11px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
-<aside class="sidebar" aria-label="Admin navigation">
- <div class="brand"><div class="brandmark" aria-hidden="true"></div><div><strong>RADEON CLOUD</strong><span>ADMIN CONSOLE</span></div></div>
- <div class="navcaption">WORKSPACE</div>
- <span class="navitem"><span class="navicon" aria-hidden="true">▦</span>Overview</span>
- <a href="#top" class="navitem active" aria-current="page"><span class="navicon" aria-hidden="true">▤</span>Dashboard</a>
- <div class="navcaption">USER OPERATIONS</div>
- <span class="navitem">Users</span><span class="navitem">Auto Labels</span><span class="navitem">Templates</span><span class="navitem">Images</span><span class="navitem">Instances</span><span class="navitem">Model API Limits</span>
- <div class="navcaption">ON THIS PAGE</div>
- <a class="navitem" href="#trendSection">Launch trends</a><a class="navitem" href="#poolsSection">Pool activity</a><a class="navitem" href="#healthSection">Capacity and node health</a><a class="navitem" href="#entityTrendSection">Template / image trend</a>
- <div class="sidenote">Mock data · Current site</div>
-</aside>
-<div class="workspace" id="top">
- <div class="topnav"><span>Admin Console</span><span>/</span><b>Dashboard</b><span class="spacer"></span><span class="sitebadge">Current site · Notebook / GPU</span></div>
- <main>
-  <header class="spread pagehead">
-   <div class="flex wrap"><h1>Dashboard</h1><span class="badge demo">Mock data</span></div>
-   <div class="flex"><button id="definitionsBtn" class="btn tertiary">Metric definitions</button><button id="themeBtn" class="btn">Light mode</button></div>
-  </header>
-  <div class="filters flex wrap" aria-label="Dashboard filters">
-   <span class="filterlabel">Date range</span><div class="seg" id="rangeSeg" aria-label="Date range"><button data-range="24h" class="active" aria-pressed="true">24 hours</button><button data-range="7d" aria-pressed="false">7 days</button><button data-range="30d" aria-pressed="false">30 days</button></div>
-   <label for="poolFilter" class="filterlabel">Resource pool</label><select id="poolFilter" aria-label="Filter resource pool"></select>
-   <label for="providerFilter" class="filterlabel">Provider · Sign-in method</label><select id="providerFilter" aria-label="Filter sign-in provider"></select>
-   <button id="resetBtn" class="btn tertiary sm">Reset</button><span class="spacer"></span>
-   <div class="flex refreshgroup"><span class="small"><i class="statusdot" id="refreshDot"></i> <span id="snapshotTime"></span> <span id="countdown"></span></span><button class="btn sm" id="pauseBtn">Pause refresh</button><button class="btn sm" id="refreshBtn">Refresh</button></div>
-  </div>
-  <div class="alerts" id="alerts" aria-live="polite"></div>
-  <div class="kpis" id="kpis"></div>
-  <section class="section" id="trendSection" aria-labelledby="trendTitle">
-   <div class="panel">
-    <div class="panelhead spread wrap"><div><h2 id="trendTitle">Overall launch trend</h2><p class="small" id="trendHint"></p></div><div class="supportstats" id="trendStats"></div></div>
-    <div class="panelbody"><div class="chart" id="overallChart"></div><div class="chartlegend" id="overallLegend" aria-label="Toggle resource pools in overall trend"></div></div>
-    <div class="paneltail"><span id="historyStamp"></span></div>
-   </div>
-  </section>
-  <section class="section" id="poolsSection" aria-labelledby="poolsTitle">
-   <div class="panel"><div class="panelhead spread wrap trendhead"><h2 id="poolsTitle">Pool launch &amp; queue</h2><div class="trendtools"><div class="seg" id="windowSeg" aria-label="Monitor window"><button data-hours="1" aria-pressed="false">1 h</button><button data-hours="6" class="active" aria-pressed="true">6 h</button><button data-hours="24" aria-pressed="false">24 h</button></div></div></div>
-    <div class="panelbody"><div class="seg" id="poolMetricSeg" aria-label="Pool metric"><button data-pool-metric="users" class="active" aria-pressed="true">Launching users</button><button data-pool-metric="queue" aria-pressed="false">GPU queue</button><button data-pool-metric="waitingUsers" aria-pressed="false">Waiting users</button></div><div class="chart" id="poolChart"></div><div class="chartlegend" id="poolLegend" aria-label="Toggle resource pools in pool trend"></div></div>
-    <div class="paneltail"><span id="poolChartStamp"></span></div>
-   </div>
-  </section>
-  <section class="section" id="healthSection" aria-labelledby="healthTitle">
-   <div class="spread sectionhead"><h2 id="healthTitle">Capacity and node health <span class="badge">Execution cluster</span></h2><span class="small" id="healthScope"></span></div>
-   <div class="healthgrid">
-    <div class="panel capacity" id="capacityPanel"></div>
-    <div class="panel capacity"><div class="spread"><h3>Node overview <span class="count" id="nodeCount"></span></h3></div><div class="nodes" id="nodeGrid"></div><div class="legend" style="margin-top:13px"><span><i style="background:var(--blue)"></i>Allocated GPUs</span><span><i style="background:var(--line)"></i>Free GPUs</span><span class="red">Red outline: abnormal</span><span class="amber">Amber outline: cordoned</span></div></div>
-   </div>
-  </section>
-  <details id="moreAnalysis">
-   <summary>Session duration</summary>
-   <div class="panelbody"><div class="spread wrap"><span class="small" id="durationHint"></span><span class="badge">Follows date range, pool, and Provider</span></div><div class="chart" id="durationChart"></div></div>
-  </details>
-  <section class="section" id="entityTrendSection" aria-labelledby="entityTrendTitle"><div class="panel"><div class="panelhead spread wrap trendhead"><h2 id="entityTrendTitle">Template / image trend</h2><div class="trendtools"><div class="seg" id="entityTypeSeg"><button data-entity-type="template" class="active" aria-pressed="true">Templates</button><button data-entity-type="image" aria-pressed="false">Images</button></div><select id="entityTrendSelect" aria-label="Choose a template or image"></select></div></div><div class="panelbody"><div class="seg" id="entityMetricSeg" aria-label="Entity trend metric"><button data-entity-metric="launches" class="active" aria-pressed="true">Launches</button><button data-entity-metric="users" aria-pressed="false">Users</button><button data-entity-metric="failures" aria-pressed="false">Failures</button><button data-entity-metric="gpuHours" aria-pressed="false">Billed GPU·h</button></div><div class="chart" id="entityTrendChart"></div></div><div class="paneltail"><span id="entityTrendStamp"></span></div></div></section>
-  <footer class="foot"><span>Mock data · Beijing time (UTC+8)</span></footer>
- </main>
+<div class="shell" id="dashboard-top">
+  <aside class="sidebar" aria-label="Admin Console">
+    <div class="brand">RADEON CLOUD</div><div class="console">Admin Console</div>
+    <nav class="side-nav" aria-label="Admin navigation">
+      <span>Overview</span><span aria-current="page">Dashboard</span>
+      <div class="nav-group">User operations</div>
+      <span>Users</span><span>Templates</span><span>Images</span><span>Instances</span>
+      <div class="nav-group">Advanced operations</div>
+      <span>GPU Nodes</span><span>Audit Log</span>
+    </nav>
+  </aside>
+  <main>
+    <header class="page-title">
+      <div class="row"><h1>DASHBOARD</h1><span class="scope">Sample data · UTC+8</span></div>
+      <div class="controls"><button id="theme" type="button">Light theme</button></div>
+    </header>
+    <div class="toolbar">
+      <nav class="product-nav" aria-label="Product sections">
+        <a href="#radeon-cloud" aria-current="location">Radeon Cloud</a><a href="#token-factory">Token Factory</a>
+      </nav>
+      <div class="controls">
+        <div class="segment" id="period" aria-label="History period">
+          <button type="button" data-choice="7" aria-pressed="true">7 days</button><button type="button" data-choice="30" aria-pressed="false">30 days</button><button type="button" data-choice="all" aria-pressed="false">All</button><button type="button" data-choice="custom" aria-pressed="false">Custom</button>
+        </div>
+        <label id="start-date-control" hidden>Start date <input type="date" id="start-date" min="2026-09-06" max="2026-12-04" value="2026-11-28"></label>
+        <label>End date <input type="date" id="end-date" min="2026-09-06" max="2026-12-04" value="2026-12-04"></label>
+        <label><input id="coverage" type="checkbox"> Show data gaps</label>
+      </div>
+    </div>
+    <section id="radeon-cloud" class="group" aria-labelledby="rc-title">
+      <h2 id="rc-title">Radeon Cloud</h2>
+      <article class="card" aria-labelledby="users-title">
+        <div class="card-header">
+          <div class="title-row"><h3 id="users-title">Users by registration channel</h3><strong class="summary" id="users-summary" aria-live="polite"></strong></div>
+          <div class="controls">
+            <label class="row">Provider <select id="provider"><option value="all">All providers</option><option value="github">GitHub</option><option value="portal">Portal SSO</option><option value="modelscope">ModelScope</option><option value="email">Email</option></select></label>
+            <div class="segment" id="user-metric" aria-label="User metric">
+              <button type="button" data-choice="new" aria-pressed="true">New registrations</button><button type="button" data-choice="registered" aria-pressed="false">Registered total</button><button type="button" data-choice="active" aria-pressed="false">Active users</button>
+            </div>
+            <label id="activity-control" hidden>Activity <select id="activity"><option value="gpu">GPU instances</option><option value="api">Model API</option><option value="both">GPU or Model API</option></select></label>
+          </div>
+        </div>
+        <div class="card-body"><div class="plot" id="users-plot"></div></div>
+      </article>
+      <article class="card" aria-labelledby="entity-title">
+        <div class="card-header">
+          <div class="row">
+            <div class="segment" id="entity-kind" aria-label="Activity type">
+              <button type="button" data-choice="template" aria-pressed="true">Templates</button><button type="button" data-choice="image" aria-pressed="false">Images</button>
+            </div>
+            <h3 id="entity-title">Active GPU instances</h3>
+          </div>
+          <div class="controls">
+            <label>Selection <select id="entity"></select></label>
+            <label id="breakdown-control"><input type="checkbox" id="breakdown"> Show breakdown</label>
+          </div>
+        </div>
+        <div class="card-body"><div class="plot" id="entity-plot"></div></div>
+      </article>
+      <article class="card" aria-labelledby="launch-title">
+        <div class="card-header"><h3 id="launch-title">Daily instance launches</h3><span class="secondary">Latest outcome by request date</span></div>
+        <div class="card-body"><div class="plot" id="launch-plot"></div></div>
+      </article>
+      <div class="pair">
+        <article class="card" aria-labelledby="allocation-title">
+          <div class="card-header"><h3 id="allocation-title">GPU allocation</h3><strong class="summary" id="allocation-summary"></strong></div>
+          <div class="card-body"><div class="plot" id="allocation-plot"></div></div>
+        </article>
+        <article class="card" aria-labelledby="faults-title">
+          <div class="card-header"><h3 id="faults-title">Faulty GPUs</h3><strong class="summary" id="faults-summary"></strong></div>
+          <div class="card-body"><div class="plot" id="faults-plot"></div></div>
+        </article>
+      </div>
+    </section>
+    <section id="token-factory" class="group" aria-labelledby="tf-title">
+      <h2 id="tf-title">Token Factory</h2>
+      <article class="card" aria-labelledby="tf-usage-title">
+        <div class="card-header">
+          <div class="title-row"><h3 id="tf-usage-title">Model API usage</h3><strong class="summary" id="tf-summary" aria-live="polite"></strong></div>
+          <div class="controls">
+            <label>Model <select id="model"><option value="all">All models</option><option value="0">Llama 3.3 70B</option><option value="1">Qwen3 32B</option><option value="2">DeepSeek V3</option></select></label>
+            <div class="segment" id="tf-metric" aria-label="Model API metric">
+              <button type="button" data-choice="users" aria-pressed="false">Active users</button><button type="button" data-choice="requests" aria-pressed="true">Requests</button><button type="button" data-choice="tokens" aria-pressed="false">Tokens</button>
+            </div>
+          </div>
+        </div>
+        <div class="card-body"><div class="plot" id="tf-plot"></div></div>
+      </article>
+      <article class="card" aria-labelledby="traffic-title">
+        <div class="card-header"><h3 id="traffic-title">Network traffic</h3><span class="secondary">Token Factory gateway</span></div>
+        <div class="card-body"><div class="plot" id="network-plot"></div></div>
+      </article>
+      <div><a href="#radeon-cloud" class="jump-back">Back to Radeon Cloud</a></div>
+    </section>
+  </main>
 </div>
-<div id="tooltip" class="tooltip" role="tooltip"></div>
-<dialog id="detailDialog" aria-labelledby="dialogTitle"><div class="dialoghead spread"><h2 id="dialogTitle"></h2><button id="closeDialog" class="btn sm">Close</button></div><div class="dialogbody" id="dialogBody"></div></dialog>
-<div class="toast" id="toast" role="status"></div>
 <script>
-'use strict';
-/* Standalone mock prototype. No network, credentials, or production data. */
-const $=id=>document.getElementById(id);
-const sum=a=>a.reduce((x,y)=>x+y,0);
-const int=n=>Math.round(n).toLocaleString('en-US');
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-const H=3600000,D=24*H,BASE=Date.parse('2026-12-02T06:32:00Z');
-let seed=20261127;
-function rnd(){seed=(seed*16807)%2147483647;return(seed-1)/2147483646}
-function pick(a){return a[Math.floor(rnd()*a.length)]}
-function clock(ms,full=false){return new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Shanghai',month:full?'2-digit':undefined,day:full?'2-digit':undefined,hour:'2-digit',minute:'2-digit',second:full?'2-digit':undefined,hour12:false}).format(ms)}
-function day(ms){return new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Shanghai',month:'2-digit',day:'2-digit'}).format(ms)}
-function dur(min){return min<60?Math.round(min)+' min':(min/60).toFixed(1)+' h'}
-function quantile(a,q){if(!a.length)return null;const b=[...a].sort((x,y)=>x-y);return b[Math.min(b.length-1,Math.ceil(b.length*q)-1)]}
-const POOLS=[
- {id:'one-click',name:'One-click',color:'--blue',running:16,starting:3,waiting:7},
- {id:'hf',name:'HF',color:'--purple',running:10,starting:2,waiting:4},
- {id:'workshop',name:'Workshop',color:'--green',running:7,starting:2,waiting:0},
- {id:'dev',name:'Dev',color:'--orange',running:6,starting:1,waiting:2},
- {id:'rocm-cert',name:'ROCm Cert',color:'--cyan',running:3,starting:0,waiting:0},
- {id:'hackathon',name:'Hackathon',color:'--amber',running:2,starting:1,waiting:1},
- {id:'ci',name:'CI',color:'--red',running:3,starting:0,waiting:1}
-];
-const poolById=Object.fromEntries(POOLS.map(p=>[p.id,p]));
-const PROVIDERS=[{id:'developer',name:'AMD Developer'},{id:'modelscope',name:'ModelScope'},{id:'email',name:'Email'},{id:'github',name:'GitHub'},{id:'other',name:'Other / Unknown'}];
-const providerById=Object.fromEntries(PROVIDERS.map(p=>[p.id,p]));
-function providerForUser(id){const n=id%100;return n<88?'developer':n<93?'modelscope':n<97?'email':n<99?'github':'other'}
-const providerLabel=()=>state.provider==='all'?'All Providers':providerById[state.provider].name;
-const nodeDefs=[
- ['01',['one-click','hf'],'ready',2],['02',['one-click','workshop'],'ready',1],['03',['hf','dev'],'ready',1],
- ['04',['workshop','hackathon'],'ready',0],['05',['dev','rocm-cert'],'ready',1],['06',['one-click','hf'],'cordoned',0],
- ['07',['hf','ci'],'quarantined',0],['08',['workshop','dev'],'pressure',0],['09',['ci','rocm-cert'],'ready',1],
- ['10',['one-click','hf'],'notready',0],['11',['workshop','hackathon'],'ready',1],['12',['dev','one-click'],'ready',1],
- ['13',['hf','ci'],'ready',1],['14',['rocm-cert','dev'],'ready',0],['15',['one-click','workshop'],'ready',1],['16',['one-click','hf'],'ready',1]
-];
-const NODES=nodeDefs.map(([id,pools,status,external])=>({id:'gpu-worker-'+id,short:'GPU-'+id,pools,status,total:8,external,site:0,age:{cordoned:'46 min',quarantined:'18 min',pressure:'9 min',notready:'12 min'}[status]||'—'}));
-const STATUS={ready:{label:'Schedulable',reason:'Ready, no resource pressure',tone:'good'},cordoned:{label:'Cordoned',reason:'Maintenance · cordoned',tone:'warn'},quarantined:{label:'Quarantined',reason:'Runtime anomaly · protective quarantine',tone:'bad'},pressure:{label:'Disk pressure',reason:'DiskPressure · new work paused',tone:'bad'},notready:{label:'NotReady',reason:'node heartbeat unavailable',tone:'bad'}};
-const imageNames=['rocm/pytorch:7.0','comfyui-rocm:2026.11','seekdb-hipvs:1.2','vllm-rocm:0.11','jupyter-base:2026.11','minicpm5:2b','hermes-agent:latest','rocm-dev:7.0','llama-factory:0.9','sglang-rocm:0.5','whisper-rocm:3','flux-rocm:1.0','triton-tutorials:3.4','rocm-cert:2026.11','ollama-rocm:0.12','ci-runner:rocm7','rag-starter:2.0','notebook-sandbox:3.12'];
-const IMAGES=imageNames.map((name,i)=>({id:'image-'+i,name,digests:1+i%4,ready:i===1?11:i===3?13:16,desired:16}));
-const templateDefs=[
- ['seekdb-hipvs','Workshop',2,2],['ComfyUI','Generative & embodied',1,0],['Hello ROCm','Getting started',0,0],
- ['Blank Notebook','Getting started',4,0],['MiniCPM5-2B','LLM inference',5,1],['Hermes Agent with vLLM','LLM inference',6,1],
- ['Hello GPU','Getting started',7,0],['Qwen3 · vLLM','LLM inference',3,0],['LLaMA-Factory Fine-tuning','Training',8,3],
- ['SGLang Multi-GPU inference','LLM inference',9,1],['Whisper Speech recognition','Audio',10,0],['FLUX Image generation','Generative & embodied',11,0],
- ['Triton Kernel Intro','Getting started',12,3],['ROCm Certification lab','Certification',13,4],['Ollama Model serving','LLM inference',14,1],
- ['ROCm CI Build','CI',15,6],['RAG Starter','Applications',16,0],['Python Sandbox','Getting started',17,3],
- ['Hackathon · Agent Lab','Hackathon',6,5],['Workshop · GPU Intro','Workshop',7,2],['PyTorch Training lab','Training',0,3],
- ['Model Fine-tuning Lab','Training',8,4],['HF Transformers','LLM inference',3,1],['CI · Kernel Validation','CI',15,6],
- ['Image workflow lab','Custom',1,0],['Inference performance comparison','Custom',9,3],['Course exercise environment','Custom',4,2],
- ['Team RAG Demo','Custom',16,5],['Multimodal lab','Custom',5,1],['Speech transcription lab','Custom',10,3],
- ['GPU Kernel debugging','Custom',12,6],['Certification Sandbox','Custom',13,4],['Notebook Personal environment','Custom',17,0],
- ['Workshop · Database lab','Workshop',2,2],['HF · Model quantization','LLM inference',14,1],['Hackathon · App Starter','Hackathon',16,5]
-];
-const TEMPLATES=templateDefs.map(([name,category,img,pool],i)=>({id:'tpl-'+i,name,category,imageId:IMAGES[img].id,poolId:POOLS[pool].id,kind:i>=24&&i<=32?'custom':'catalog',weight:i===0?7:i<8?2.7:1}));
-const LIVE=[];
-POOLS.forEach(p=>{
- ['running','starting','waiting'].forEach(status=>{
-  for(let i=0;i<p[status];i++){
-   let gpu=i===2&&status==='running'&&p.id==='one-click'?2:1,node=null;
-    const user=1+((LIVE.length*37)%940);
-   if(status!=='waiting'){
-    const candidates=NODES.filter(n=>n.pools.includes(p.id)&&n.status==='ready'&&n.site+n.external+gpu<=n.total).sort((a,b)=>(a.site+a.external)-(b.site+b.external));
-    node=candidates[0];if(!node)throw Error('Mock capacity overcommitted');node.site+=gpu;
-   }
-   LIVE.push({id:'demo-'+String(LIVE.length+1).padStart(4,'0'),poolId:p.id,status,gpu,user,provider:providerForUser(user),node:node?node.id:null,waitMin:status==='waiting'?Math.max(1,Math.round(2+rnd()*(p.id==='one-click'?18:8))):0});
+(() => {
+  'use strict';
+  const get = id => document.getElementById(id);
+  const theme = document.documentElement;
+  const palette = {cyan:'var(--cyan)',teal:'var(--teal)',orange:'var(--orange)',purple:'var(--purple)',red:'var(--red)',blue:'var(--blue)',gray:'var(--gray)'};
+  const end = Date.parse('2026-12-04T00:00:00Z'), dayMs = 86400000, count = 90;
+  const dates = Array.from({length:count}, (_,i) => end - (count - 1 - i) * dayMs);
+  const fmtDate = new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
+  const nFmt = new Intl.NumberFormat('en-US',{maximumFractionDigits:1});
+  const short = new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:1});
+  const channels = ['Radeon Cloud','ModelScope','Campaigns','Unknown'];
+  const providers = ['github','portal','modelscope','email'];
+  const entities = {
+    template:['ROCm Workshop','PyTorch Quickstart','Inference Starter','Other templates'],
+    image:['ROCm PyTorch','Jupyter Base','vLLM Runtime','Other images'],
+  };
+  const state = {period:'7',userMetric:'new',kind:'template',tfMetric:'requests'};
+  const hidden = new Set(), allCharts = new Map();
+  const sum = values => values.reduce((a,b)=>a+(b??0),0);
+  const format = (value,unit='') => value==null ? '—' :
+    (value>=10000 ? short.format(value) : nFmt.format(value)) + (unit==='%' ? '%' : unit ? ' '+unit : '');
+  const escaped = input => String(input).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+  const colorBy = ['cyan','teal','orange','gray'];
+  const wobble = (i,seed) => ((i*13+seed*23+i*i*3)%19)/19;
+  const wave = (i,base,amp,seed) => Math.max(0,Math.round(base+amp*(Math.sin((i+seed)*.91)+wobble(i,seed)-.23)));
+  const signupShares = [[.47,.34,.03,.16],[.05,.09,.84,.02],[.12,.81,.05,.02],[.45,.31,.10,.14]];
+  const cohortBasis = [2200,710,520,880];
+  const signup = (i,c,p) => Math.round(wave(i,[31,19,16,8][c],[13,8,13,6][c],c+1)*signupShares[c][p]);
+  const dailyGpu = (i,c,p) => Math.round(wave(i,[103,56,45,32][c],[27,19,22,12][c],2*c+3)*signupShares[c][p]);
+  const entityTotal = i => wave(i,248+i*.98,41,5);
+  const entityValues = (i,kind) => {
+    const total=entityTotal(i), shares=kind==='template'?[.38,.25,.18]:[.44,.22,.16];
+    const head=shares.map((fraction,j)=>Math.round(total*(fraction+.085*(wobble(i,j+4)-.5))));
+    return [...head,total-sum(head)];
+  };
+  const models = i => [wave(i,4200+i*13,1220,2),wave(i,2500+i*14,780,5),wave(i,1860+i*8,630,9)];
+  const modelUsers = i => [wave(i,190+i*.35,45,4),wave(i,128+i*.35,33,6),wave(i,92+i*.21,26,8)];
+  const allModelUsers = users => sum(users)-Math.round((users[1]+users[2])*.26);
+  const dailyModelUsers = (i,c,p) => {
+    const total=allModelUsers(modelUsers(i));
+    const shares=[.48,.27,.16,.09], preceding=sum(shares.slice(0,c));
+    const offset=preceding+shares[c]*sum(signupShares[c].slice(0,p));
+    return Math.round(total*(offset+shares[c]*signupShares[c][p]))-Math.round(total*offset);
+  };
+  const launch = i => [wave(i,149+i*.66,34,3),wave(i,13,7,5),wave(i,9,6,7)];
+  const newest = values => values.filter(v=>v!=null).at(-1);
+  const assigned = (i,gaps) => gaps && (i<count-7||i===count-4) ? null : wave(i,70,8,4);
+  const ready = (i,gaps) => !gaps || (i>=count-36 && i!==count-4);
+  function dateIndex(id, fallback) {
+    const date=Date.parse(get(id).value+'T00:00:00Z');
+    return Number.isFinite(date)?Math.min(count-1,Math.max(0,Math.round((date-dates[0])/dayMs))):fallback;
   }
- });
-});
-const EVENTS=[];
-const totalW=sum(TEMPLATES.map(t=>t.weight));
-for(let di=0;di<30;di++){
- const n=di===29?370:330+Math.floor(rnd()*160);
- for(let i=0;i<n;i++){
-  let w=rnd()*totalW,t=TEMPLATES[0];for(const x of TEMPLATES){w-=x.weight;if(w<=0){t=x;break}}
-  const time=BASE-di*D-rnd()*D;
-  const r=rnd(),outcome=r<.71?'success':r<.76?'failed':r<.84?'cancelled':'unknown';
-  const sampled=outcome==='success'&&rnd()<.34;
-  const minutes=sampled?Math.max(3,Math.round(Math.exp(3.8+rnd()*1.8))):null;
-  const user=1+Math.floor(rnd()*940);
-   EVENTS.push({id:'launch-'+EVENTS.length,time,templateId:t.id,imageId:t.imageId,poolId:t.poolId,user,provider:providerForUser(user),outcome,seconds:sampled?Math.round(18+rnd()*220+(t.imageId==='image-8'?170:0)):null,minutes,gpuHours:outcome==='success'?Math.ceil((minutes||20+rnd()*180)/60)*(rnd()<.04?2:1):0});
- }
-}
-EVENTS.sort((a,b)=>a.time-b.time);
-POOLS.forEach((p,j)=>{
- p.queueHistory=Array.from({length:289},(_,i)=>Math.max(0,Math.round(p.waiting+(Math.sin(i*.09+j)*2+Math.sin(i*.27)*1.2)*(p.waiting?1:.35))));p.queueHistory[288]=p.waiting;
- p.queueHistoryByProvider=Object.fromEntries(PROVIDERS.map(x=>[x.id,Array(289).fill(0)]));
- p.waitingUsersHistory=Array(289).fill(0);
- p.waitingUsersHistoryByProvider=Object.fromEntries(PROVIDERS.map(x=>[x.id,Array(289).fill(0)]));
- p.queueHistory.forEach((count,i)=>{
-  const users=i===288?LIVE.filter(x=>x.poolId===p.id&&x.status==='waiting').map(x=>x.user):Array.from({length:count},(_,k)=>1+((i*17+(k%Math.max(1,Math.ceil(count*.8)))*37+j*11)%940));
-  const unique=new Set(users),byProvider=Object.fromEntries(PROVIDERS.map(x=>[x.id,new Set()]));
-  users.forEach(user=>p.queueHistoryByProvider[providerForUser(user)][i]++);
-  unique.forEach(user=>byProvider[providerForUser(user)].add(user));
-  p.waitingUsersHistory[i]=unique.size;
-  PROVIDERS.forEach(x=>p.waitingUsersHistoryByProvider[x.id][i]=byProvider[x.id].size);
- });
-});
-const defaultHiddenPoolLines=()=>new Set(POOLS.filter(p=>p.id!=='one-click').map(p=>p.id));
-const state={range:'24h',pool:'all',provider:'all',hours:6,poolMetric:'users',hiddenOverallPools:new Set(),hiddenPoolLines:defaultHiddenPoolLines(),trend:{type:'template',byType:{template:'tpl-0',image:'image-0'},metric:'launches'},paused:false,countdown:30,now:BASE};
-const rangeMs=()=>state.range==='24h'?D:state.range==='7d'?7*D:30*D;
-const rangeName=()=>state.range==='24h'?'Last 24 hours':state.range==='7d'?'Last 7 days':'Last 30 days';
-const selectedPools=()=>state.pool==='all'?POOLS:[poolById[state.pool]];
-const selectedNodes=()=>NODES.filter(n=>state.pool==='all'||n.pools.includes(state.pool));
-const selectedLive=()=>LIVE.filter(x=>(state.pool==='all'||x.poolId===state.pool)&&(state.provider==='all'||x.provider===state.provider));
-function selectedEvents(){return EVENTS.filter(e=>e.time>BASE-rangeMs()&&(state.pool==='all'||e.poolId===state.pool)&&(state.provider==='all'||e.provider===state.provider))}
-function stats(es){
- const times=es.filter(e=>e.seconds!==null).map(e=>e.seconds),mins=es.filter(e=>e.minutes!==null).map(e=>e.minutes);
- return {launches:es.length,users:new Set(es.map(e=>e.user)).size,gpuHours:sum(es.map(e=>e.gpuHours)),success:es.filter(e=>e.outcome==='success').length,failed:es.filter(e=>e.outcome==='failed').length,cancelled:es.filter(e=>e.outcome==='cancelled').length,unknown:es.filter(e=>e.outcome==='unknown').length,p95:quantile(times,.95),median:quantile(mins,.5),samples:times.length,ended:mins.length};
-}
-function capacity(nodes){return {total:sum(nodes.map(n=>n.total)),used:sum(nodes.map(n=>n.site+n.external)),site:sum(nodes.map(n=>n.site)),other:sum(nodes.map(n=>n.external)),free:sum(nodes.filter(n=>n.status==='ready').map(n=>n.total-n.site-n.external)),blocked:sum(nodes.filter(n=>n.status!=='ready').map(n=>n.total-n.site-n.external))}}
-function poolTag(id){const p=poolById[id];return '<span style="color:var('+p.color+')">'+esc(p.name)+'</span>'}
-function badgeStatus(n){const s=STATUS[n.status];return '<span class="tag '+s.tone+'">'+s.label+'</span>'}
-const NS='http://www.w3.org/2000/svg';
-function svgel(name,attrs,parent,text){const e=document.createElementNS(NS,name);Object.entries(attrs||{}).forEach(([k,v])=>e.setAttribute(k,v));if(text!==undefined)e.textContent=text;if(parent)parent.appendChild(e);return e}
-function tipOn(e,html){const tip=$('tooltip');tip.innerHTML=html;tip.style.display='block';const r=tip.getBoundingClientRect();tip.style.left=Math.max(8,Math.min(e.clientX+12,innerWidth-r.width-10))+'px';tip.style.top=Math.max(8,Math.min(e.clientY+12,innerHeight-r.height-10))+'px'}
-function tipOff(){$('tooltip').style.display='none'}
-function bindTip(el,html){el.addEventListener('mousemove',e=>tipOn(e,html));el.addEventListener('mouseleave',tipOff);el.addEventListener('focus',()=>{const r=el.getBoundingClientRect();tipOn({clientX:r.x,clientY:r.y+r.height},html)});el.addEventListener('blur',tipOff)}
-function chart(host,labels,rows,series,{height=230,line=false,compact=false,maxY=null,unit='times',title='Trend chart'}={}){
- host.innerHTML='';const W=Math.max(host.clientWidth,240),L=compact?30:43,R=8,T=10,B=compact?20:25,Hh=height;
- const svg=svgel('svg',{viewBox:'0 0 '+W+' '+Hh,role:'img','aria-label':title},host);
- svgel('title',{},svg,title);
- svgel('text',{x:L,y:9,fill:css('--muted'),'font-size':10},svg,unit);
- const maxRaw=maxY||Math.max(1,...rows.map(r=>line?Math.max(...r):sum(r))),step=Math.max(1,Math.ceil(maxRaw/(compact?2:4))),max=step*(compact?2:4),ticks=compact?2:4;
- for(let i=0;i<=ticks;i++){const y=T+(Hh-T-B)*(1-i/ticks);svgel('line',{x1:L,x2:W-R,y1:y,y2:y,stroke:css('--grid'),'stroke-dasharray':i?'2 4':'none'},svg);svgel('text',{x:L-7,y:y+4,'text-anchor':'end',fill:css('--muted'),'font-size':compact?9:11},svg,String(Math.round(max*i/ticks)))}
- const bw=(W-L-R)/rows.length,scaleY=v=>T+(Hh-T-B)*(1-v/max);
- if(line){
-  series.forEach((s,j)=>{let d='';rows.forEach((r,i)=>{d+=(i?'L':'M')+(L+bw*(i+.5)).toFixed(2)+','+scaleY(r[j]).toFixed(2)});const base=Hh-B;if(series.length===1)svgel('path',{d:d+'L'+(L+bw*(rows.length-.5))+','+base+'L'+(L+bw*.5)+','+base+'Z',fill:css(s.color),'fill-opacity':.10},svg);svgel('path',{d,fill:'none',stroke:css(s.color),'stroke-width':2,'stroke-linejoin':'round'},svg)})
- }else{
-  rows.forEach((r,i)=>{let y=Hh-B;r.forEach((v,j)=>{if(!v)return;const h=(Hh-T-B)*v/max;y-=h;svgel('rect',{x:L+i*bw+bw*.19,y,width:bw*.62,height:Math.max(.5,h-.5),fill:css(series[j].color),rx:1},svg)})})
- }
- rows.forEach((r,i)=>{
-  if(i===0||i===rows.length-1||(!compact&&i%Math.ceil(rows.length/8)===0)||compact&&i===Math.floor(rows.length/2)){svgel('text',{x:L+bw*(i+.5),y:Hh-4,'text-anchor':'middle',fill:css('--muted'),'font-size':compact?9:11},svg,labels[i])}
-  const hit=svgel('rect',{x:L+i*bw,y:T,width:bw,height:Hh-T-B,fill:'transparent',tabindex:compact?'-1':'0'},svg);
-  const text='<strong>'+esc(labels[i])+'</strong>'+series.map((s,j)=>'<div class="tiprow"><span><i style="background:var('+s.color+')"></i>'+esc(s.name)+'</span><b>'+int(r[j])+' '+unit+'</b></div>').join('');
-  svgel('title',{},hit,labels[i]+' '+r.map((v,j)=>series[j].name+' '+v+' '+unit).join(', '));bindTip(hit,text);
- });
-}
-function buckets(es,count,width,end=BASE){return Array.from({length:count},(_,i)=>{const start=end-count*width+i*width;return es.filter(e=>e.time>start&&e.time<=start+width)})}
-function renderClock(){$('snapshotTime').textContent='Demo snapshot '+clock(state.now);$('countdown').textContent=state.paused?'· Paused':'· '+state.countdown+'s';$('pauseBtn').textContent=state.paused?'Resume refresh':'Pause refresh';$('refreshDot').style.background=state.paused?'var(--muted)':'var(--green)'}
-function renderAlerts(){
- const ns=selectedNodes(),issues=ns.filter(n=>['notready','quarantined','pressure'].includes(n.status)),maintenance=ns.filter(n=>n.status==='cordoned');
- const waits=selectedLive().filter(x=>x.status==='waiting'),over=waits.filter(x=>x.waitMin>=10);
- $('alerts').innerHTML='<span class="amber">Attention</span><button class="'+(issues.length?'red':'green')+'" id="jumpIssues">'+issues.length+' abnormal nodes'+(maintenance.length?' · '+maintenance.length+' cordoned':'')+'</button><span class="sep"></span><button class="'+(over.length?'amber':'sub')+'" id="jumpQueue">'+over.length+' waiting over 10 min</button><span class="spacer"></span><span class="muted">Shared pool health</span>';
- $('jumpIssues').onclick=()=>$('healthSection').scrollIntoView({behavior:'smooth'});
- $('jumpQueue').onclick=()=>{state.poolMetric='queue';setPressed('poolMetricSeg','poolMetric','queue');renderPools();$('poolsSection').scrollIntoView({behavior:'smooth'})};
-}
-function renderKpis(){
- const s=stats(selectedEvents()),ls=selectedLive(),running=ls.filter(x=>x.status==='running'),starting=ls.filter(x=>x.status==='starting'),waiting=ls.filter(x=>x.status==='waiting'),cap=capacity(selectedNodes()),longest=Math.max(0,...waiting.map(x=>x.waitMin));
- const defs=[
- ['Launch requests',int(s.launches),rangeName(),'<span>Unique users <b>'+int(s.users)+'</b></span><span>Unknown outcomes <b>'+int(s.unknown)+'</b></span>','history'],
- ['Running instances',int(running.length),'Current snapshot','<span>Starting <b>'+starting.length+'</b></span><span>Allocated <b>'+sum(running.map(x=>x.gpu))+' GPUs</b></span>','running'],
- ['Waiting for GPU',int(waiting.length),'Current snapshot','<span>Longest wait <b class="amber">'+longest+' min</b></span><span>Across <b>'+new Set(waiting.map(x=>x.poolId)).size+' pools</b></span>','waiting'],
- ['Schedulable free GPUs',int(cap.free),'Shared nodes · deduplicated','<span>Allocated <b>'+cap.used+'</b></span><span>Free but unschedulable <b>'+cap.blocked+'</b></span>','capacity']
- ];
- $('kpis').innerHTML=defs.map(([label,value,period,meta,key])=>'<button class="kpi" data-kpi="'+key+'"><div class="spread"><label>'+label+'</label><span class="period">'+period+'</span></div><div class="value '+(key==='waiting'&&waiting.length?'amber':'')+' num">'+value+'</div><div class="meta">'+meta+'</div></button>').join('');
- $('kpis').querySelectorAll('[data-kpi]').forEach(b=>b.onclick=()=>{const k=b.dataset.kpi;if(k==='history')$('trendSection').scrollIntoView();else if(k==='capacity')$('healthSection').scrollIntoView();else{if(k==='waiting'){state.poolMetric='queue';setPressed('poolMetricSeg','poolMetric','queue');renderPools()}$('poolsSection').scrollIntoView()}});
-}
-function renderPoolLegend(host,pools,hidden,rerender){
- host.innerHTML=pools.map(p=>'<button type="button" data-pool-line="'+p.id+'" aria-pressed="'+(!hidden.has(p.id))+'" style="--series-color:var('+p.color+')"><i aria-hidden="true"></i>'+esc(p.name)+'</button>').join('')+'<button type="button" class="showall" data-show-all>Show all</button>';
- host.querySelectorAll('[data-pool-line]').forEach(b=>b.onclick=()=>{hidden.has(b.dataset.poolLine)?hidden.delete(b.dataset.poolLine):hidden.add(b.dataset.poolLine);rerender()});
- host.querySelector('[data-show-all]').onclick=()=>{hidden.clear();rerender()};
-}
-function renderTrend(){
- const es=selectedEvents(),s=stats(es),width=state.range==='24h'?H:D,count=state.range==='24h'?24:state.range==='7d'?7:30,allPools=selectedPools(),ps=allPools.filter(p=>!state.hiddenOverallPools.has(p.id)),bs=buckets(es,count,width);
- const labels=bs.map((_,i)=>{const t=BASE-(count-i)*width;return width===H?clock(t):day(t)});
- $('trendHint').textContent=rangeName()+' · '+(width===H?'Hourly':'Daily')+' · '+providerLabel();
- $('trendStats').innerHTML='<span>Unique users<b>'+int(s.users)+'</b></span><span>Billed GPU·h<b>'+int(s.gpuHours)+'</b></span><span>Known-outcome success rate<b>'+(s.success+s.failed?(s.success/(s.success+s.failed)*100).toFixed(1)+'%':'—')+'</b></span>';
- if(ps.length)chart($('overallChart'),labels,bs.map(b=>ps.map(p=>b.filter(e=>e.poolId===p.id).length)),ps.map(p=>({name:p.name,color:p.color})),{height:244,title:'Launch requests by resource pool',unit:'requests'});
- else $('overallChart').innerHTML='<div class="chartempty">Select a resource pool below</div>';
- renderPoolLegend($('overallLegend'),allPools,state.hiddenOverallPools,renderTrend);
- $('historyStamp').textContent='Unknown outcomes: '+int(s.unknown);
-}
-function renderPools(){
- const allPools=selectedPools(),ps=allPools.filter(p=>!state.hiddenPoolLines.has(p.id)),count=12,width=state.hours*H/count,step=state.hours*12/count,metric=state.poolMetric;
- const labels=Array.from({length:count},(_,i)=>clock(BASE-(count-1-i)*width));
- const specs={users:{label:'Launching users',unit:'users / pool',source:'flow'},queue:{label:'GPU queue',unit:'instances',source:'snapshot'},waitingUsers:{label:'Waiting users',unit:'users / pool',source:'snapshot'}};
- const spec=specs[metric];
- const values=ps.map(p=>{
-  if(metric==='queue'||metric==='waitingUsers'){
-   const series=metric==='queue'?(state.provider==='all'?p.queueHistory:p.queueHistoryByProvider[state.provider]):(state.provider==='all'?p.waitingUsersHistory:p.waitingUsersHistoryByProvider[state.provider]);
-   return Array.from({length:count},(_,i)=>series[Math.max(0,Math.min(288,Math.round(288-(count-1-i)*step)))]);
+  function range() {
+    const to=dateIndex('end-date',count-1);
+    let from=0;
+    if(state.period==='custom')from=Math.min(to,dateIndex('start-date',0));
+    else if(state.period!=='all')from=Math.max(0,to-Number(state.period)+1);
+    return Array.from({length:to-from+1},(_,k)=>from+k);
   }
-  const filtered=EVENTS.filter(e=>e.poolId===p.id&&(state.provider==='all'||e.provider===state.provider));
-  return buckets(filtered,count,width).map(bucket=>new Set(bucket.map(e=>e.user)).size);
- });
- if(ps.length)chart($('poolChart'),labels,labels.map((_,i)=>values.map(v=>v[i])),ps.map(p=>({name:p.name,color:p.color})),{height:300,title:spec.label+' by resource pool',unit:spec.unit});
- else $('poolChart').innerHTML='<div class="chartempty">Select a resource pool below</div>';
- renderPoolLegend($('poolLegend'),allPools,state.hiddenPoolLines,renderPools);
- $('poolChartStamp').textContent=(state.hours===1?'5 min':state.hours===6?'30 min':'2 h')+' '+spec.source+' · '+providerLabel();
-}
-function renderHealth(){
- const ns=selectedNodes(),cap=capacity(ns);
- $('healthScope').textContent=(state.pool==='all'?'All relevant pools':poolById[state.pool].name)+' · Deduplicated nodes'+(state.provider==='all'?'':' · Not filtered by Provider');
- $('capacityPanel').innerHTML='<div class="spread"><h3>GPU allocation</h3><span class="badge">Shared capacity</span></div><div class="capnumber num" style="margin-top:12px">'+cap.total+'<span>GPU · '+ns.length+' nodes</span></div><div class="capacitybar" role="img" aria-label="Allocated '+cap.used+', Schedulable free '+cap.free+', Free but unschedulable '+cap.blocked+' GPU"><span style="flex:'+cap.used+';background:var(--blue)"></span><span style="flex:'+cap.free+';background:var(--green)"></span><span style="flex:'+cap.blocked+';background:var(--amber)"></span></div><div class="caplegend"><div><span><i style="background:var(--blue)"></i>Allocated (all workloads)</span><b class="num">'+cap.used+'</b></div><div><span><i style="background:var(--green)"></i>Schedulable free</span><b class="num green">'+cap.free+'</b></div><div><span><i style="background:var(--amber)"></i>Free but unschedulable</span><b class="num amber">'+cap.blocked+'</b></div></div>';
- $('nodeCount').textContent=ns.length+' nodes';
- $('nodeGrid').innerHTML=ns.map(n=>'<button class="node '+(n.status==='cordoned'?'maintenance':n.status!=='ready'?'affected':'')+'" data-node="'+n.id+'" aria-label="'+n.id+' '+STATUS[n.status].label+'" title="'+n.id+' · '+STATUS[n.status].label+'">'+n.short+'<div class="slots" aria-hidden="true">'+Array.from({length:n.total},(_,i)=>'<i class="'+(i<n.site+n.external?'used':'')+'"></i>').join('')+'</div></button>').join('');
- $('healthSection').querySelectorAll('[data-node]').forEach(b=>b.onclick=()=>showNode(b.dataset.node));
-}
-function renderDuration(){
- if(!$('moreAnalysis').open)return;
- const es=selectedEvents(),s=stats(es),mins=es.filter(e=>e.minutes!==null).map(e=>e.minutes),edges=[10,30,60,120,240,480,Infinity],labels=['<10 min','10–30 min','30–60 min','1–2 h','2–4 h','4–8 h','≥8 h'];
- const counts=edges.map((edge,i)=>mins.filter(m=>m<(edge===Infinity?Infinity:edge)&&(i===0||m>=edges[i-1])).length);
- $('durationHint').textContent='Valid samples '+int(mins.length)+' / '+int(es.length)+' · '+rangeName();
- chart($('durationChart'),labels,counts.map(n=>[n]),[{name:'Ended instances',color:'--blue'}],{height:155,title:'Session duration distribution of valid samples'});
-}
-function renderEntityTrend(){
- const type=state.trend.type,items=type==='template'?TEMPLATES:IMAGES,id=state.trend.byType[type],entity=items.find(x=>x.id===id)||items[0];
- if(!entity)return;
- state.trend.byType[type]=entity.id;
- $('entityTrendSelect').innerHTML=[...items].sort((a,b)=>a.name.localeCompare(b.name)).map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join('');
- $('entityTrendSelect').value=entity.id;
- const es=selectedEvents().filter(e=>e[type==='template'?'templateId':'imageId']===entity.id),width=state.range==='24h'?H:D,count=state.range==='24h'?24:state.range==='7d'?7:30,bs=buckets(es,count,width);
- const labels=bs.map((_,i)=>{const t=BASE-(count-i)*width;return width===H?clock(t):day(t)});
- const metric=state.trend.metric,specs={launches:{label:'Launches',unit:'requests',values:b=>b.length},users:{label:'Users',unit:'users',values:b=>new Set(b.map(e=>e.user)).size},failures:{label:'Failures',unit:'failures',values:b=>b.filter(e=>e.outcome==='failed').length},gpuHours:{label:'Billed GPU·h',unit:'GPU·h',values:b=>sum(b.map(e=>e.gpuHours))}},spec=specs[metric];
- chart($('entityTrendChart'),labels,bs.map(b=>[spec.values(b)]),[{name:spec.label,color:'--blue'}],{height:255,line:true,title:entity.name+' · '+spec.label,unit:spec.unit});
- $('entityTrendStamp').textContent=int(es.length)+' launches · '+rangeName()+' · '+providerLabel();
- setPressed('entityTypeSeg','entityType',type);
- setPressed('entityMetricSeg','entityMetric',metric);
-}
-function selectTrendEntity(type,id){
- state.trend.type=type;state.trend.byType[type]=id;
- renderEntityTrend();
-}
-function openDialog(title,body){$('dialogTitle').textContent=title;$('dialogBody').innerHTML=body;if(!$('detailDialog').open)$('detailDialog').showModal()}
-function showNode(id){
- const n=NODES.find(x=>x.id===id),s=STATUS[n.status];
- openDialog(n.id,'<p>'+badgeStatus(n)+' <span style="margin-left:8px">'+s.reason+'</span></p><p>Pool labels: '+n.pools.map(poolTag).join(' / ')+'. A node can be eligible for multiple pools, It counts once in aggregate capacity. </p><p>Total GPUs '+n.total+' · Allocated '+(n.site+n.external)+' · Schedulable free '+(n.status==='ready'?n.total-n.site-n.external:0)+'. </p><p>Current-site allocation '+n.site+' GPU; Other workload allocation '+n.external+' GPU. Reasons and durations are mock data. </p><p class="muted">This prototype displays status only; Node maintenance remains on the dedicated  GPU Nodes  page. </p>');
-}
-function toast(s){$('toast').textContent=s;$('toast').style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>$('toast').style.display='none',2600)}
-function render(){renderClock();renderAlerts();renderKpis();renderTrend();renderPools();renderHealth();renderDuration();renderEntityTrend()}
-function setPressed(group,key,value){$(group).querySelectorAll('button').forEach(b=>{const on=b.dataset[key]===String(value);b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)})}
-$('poolFilter').innerHTML='<option value="all">All pools</option>'+POOLS.map(p=>'<option value="'+p.id+'">'+p.name+'</option>').join('');
-$('providerFilter').innerHTML='<option value="all">All Providers</option>'+PROVIDERS.map(p=>'<option value="'+p.id+'">'+p.name+'</option>').join('');
-$('providerFilter').onchange=e=>{state.provider=e.target.value;render()};
-$('poolFilter').onchange=e=>{state.pool=e.target.value;if(state.pool!=='all')state.hiddenPoolLines.delete(state.pool);render()};
-$('rangeSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{state.range=b.dataset.range;setPressed('rangeSeg','range',state.range);renderKpis();renderTrend();renderEntityTrend();renderDuration()});
-$('windowSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{state.hours=+b.dataset.hours;setPressed('windowSeg','hours',state.hours);renderPools()});
-$('poolMetricSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{state.poolMetric=b.dataset.poolMetric;setPressed('poolMetricSeg','poolMetric',state.poolMetric);renderPools()});
-$('entityTypeSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>selectTrendEntity(b.dataset.entityType,state.trend.byType[b.dataset.entityType]));
-$('entityMetricSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{state.trend.metric=b.dataset.entityMetric;renderEntityTrend()});
-$('entityTrendSelect').onchange=e=>selectTrendEntity(state.trend.type,e.target.value);
-$('resetBtn').onclick=()=>{state.range='24h';state.pool='all';state.provider='all';state.hours=6;state.poolMetric='users';state.hiddenOverallPools.clear();state.hiddenPoolLines=defaultHiddenPoolLines();state.trend={type:'template',byType:{template:'tpl-0',image:'image-0'},metric:'launches'};$('poolFilter').value='all';$('providerFilter').value='all';setPressed('rangeSeg','range','24h');setPressed('windowSeg','hours',6);setPressed('poolMetricSeg','poolMetric','users');render();toast('Default filters restored')};
-$('moreAnalysis').addEventListener('toggle',renderDuration);
-$('themeBtn').onclick=()=>{const light=document.documentElement.dataset.theme!=='light';document.documentElement.dataset.theme=light?'light':'dark';$('themeBtn').textContent=light?'Dark mode':'Light mode';render()};
-$('closeDialog').onclick=()=>$('detailDialog').close();
-$('detailDialog').addEventListener('click',e=>{if(e.target===$('detailDialog')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close()}});
-$('detailDialog').addEventListener('close',tipOff);
-$('definitionsBtn').onclick=()=>openDialog('Metric definitions and scope',"<p>This is an interactive mock of Option A, version 4. All data is simulated and does not represent production. Manual and automatic refresh only advance the demo timestamp; sample counts remain stable.</p><ul><li><b>Resource pools:</b> One-click, HF, Workshop, and other scheduling labels reflect the pool selected by an instance at launch.</li><li><b>Provider:</b> The user's sign-in method. Read auth_provider first, then provider. Persist the value at request time. The filter applies to current-site launch, queue, running, template, image, and billed usage metrics; node health and shared capacity remain pool-wide.</li><li><b>Scope:</b> Current-site activity plus the health of supporting pools. Date range applies to historical launches, usage, and entity trends. Runtime and health show a current snapshot.</li><li><b>Launching users:</b> Distinct users with a persisted launch request in each pool and time bucket. A user active in two pools contributes to both stacked segments.</li><li><b>Waiting users:</b> Distinct users in each pool snapshot; queue depth counts requests. The stacked user total is not deduplicated across pools.</li><li><b>Runtime stages:</b> Waiting for GPU, starting, and running are mutually exclusive. Queue records, launch jobs, and running instances for the same request count once.</li><li><b>Shared capacity:</b> Deduplicate shared nodes. Allocation includes all workloads on relevant nodes. Schedulable free GPUs exclude NotReady, quarantined, cordoned, and pressure nodes. Pool capacities cannot be summed.</li><li><b>Success rate:</b> Success / (success + failure). Pending, cancelled, and unknown results are separate. Production needs durable historical outcome evidence.</li><li><b>Durations:</b> Use valid timestamps only. Median session duration covers ended instances. P95 shows sample coverage.</li><li><b>Billed GPU-hours:</b> Sum billing events independently of session duration.</li><li><b>Production integration:</b> China-site launches and charges come from remote tables. Pool-level historical queue curves require sampling. Health must come from the execution cluster, not the site manager cluster.</li></ul>");
-$('pauseBtn').onclick=()=>{state.paused=!state.paused;renderClock()};
-function refresh(manual=false){state.now+=30000;state.countdown=30;renderClock();if(manual)toast('Demo timestamp refreshed; sample counts remain unchanged')}
-$('refreshBtn').onclick=()=>refresh(true);
-setInterval(()=>{if(state.paused||document.hidden)return;state.countdown--;if(state.countdown<=0)refresh();else renderClock()},1000);
-let resizeTimer;addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{renderTrend();renderPools();renderEntityTrend();renderDuration()},150)});
-addEventListener('scroll',tipOff,{passive:true});
-render();
+  const series = (name,color,values,style='line')=>({name,color:palette[color],values,style});
+  function yMax(value, bounded) {
+    if(bounded)return 100;
+    if(value<=5)return 5;
+    const base=10**Math.floor(Math.log10(value));
+    const top=[1.2,1.5,2,2.5,3,4,5,6,8,10].find(x=>x*base>=value);
+    return (top||10)*base;
+  }
+  function chart(id,indices,sets,opts={}) {
+    const host=get(id), width=host.clientWidth;
+    if(width<100)return;
+    const {unit='',stack=false,small=false,empty='No data for these dates'}=opts;
+    const active=sets.filter(s=>!hidden.has(id+'|'+s.name));
+    const height=small?172:230, left=width<370?40:51, right=12, top=24, baseline=height-28, usable=width-left-right;
+    const step=usable/Math.max(1,indices.length), x=i=>left+(i+.5)*step;
+    const max=Math.max(0,...indices.map((_,i)=>stack?
+      Math.max(sum(active.filter(s=>s.style==='bar').map(s=>s.values[i])),...active.filter(s=>s.style!=='bar').map(s=>s.values[i]??0)):
+      Math.max(0,...active.map(s=>s.values[i]??0))));
+    const cap=yMax(max,unit==='%'), y=v=>baseline-v/cap*(baseline-top);
+    const hasData=active.some(s=>s.values.some(v=>v!=null));
+    const parts=['<svg width="'+width+'" height="'+height+'" role="img" aria-label="'+escaped(id.replace('-plot','')+' trend in '+(unit||'counts'))+'">'];
+    if(unit&&unit!=='%')parts.push('<text class="axis-text" x="'+left+'" y="12">'+escaped(unit)+'</text>');
+    for(let t=0;t<=4;t++){
+      const value=cap*t/4, yy=y(value);
+      parts.push('<line class="chart-grid" x1="'+left+'" y1="'+yy+'" x2="'+(width-right)+'" y2="'+yy+'"/>',
+        '<text class="axis-text" x="'+(left-7)+'" y="'+(yy+4)+'" text-anchor="end">'+short.format(value)+(unit==='%'?'%':'')+'</text>');
+    }
+    const stride=Math.max(1,Math.ceil((width<440?53:66)*indices.length/usable));
+    indices.forEach((i,k)=>{
+      if(k%stride===0)parts.push('<text class="axis-text" x="'+x(k)+'" y="'+(height-8)+'" text-anchor="middle">'+fmtDate.format(dates[i])+'</text>');
+      let accumulated=0;
+      active.filter(s=>s.style==='bar').forEach(s=>{
+        const value=s.values[k];
+        if(value==null)return;
+        const offset=stack?accumulated:0, bar=y(offset)-y(offset+value), bw=Math.max(1,Math.min(72,step*.67));
+        if(bar>0)parts.push('<rect x="'+(x(k)-bw/2)+'" y="'+y(offset+value)+'" width="'+bw+'" height="'+bar+'" fill="'+s.color+'" rx="'+(bw>10?2:0)+'"/>');
+        if(stack)accumulated+=value;
+      });
+    });
+    active.filter(s=>s.style!=='bar').forEach(s=>{
+      let previous=false, path='';
+      s.values.forEach((value,i)=>{
+        if(value==null){previous=false;return;}
+        path+=(previous?' L':' M')+x(i)+' '+y(value);previous=true;
+        if(indices.length<=30)parts.push('<circle cx="'+x(i)+'" cy="'+y(value)+'" r="'+(indices.length>10?2:3)+'" fill="'+s.color+'"/>');
+      });
+      parts.push('<path d="'+path+'" fill="none" stroke="'+s.color+'" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>');
+    });
+    parts.push('</svg>');
+    const legend = sets.map(s=>'<button type="button" data-series="'+escaped(s.name)+'" aria-pressed="'+!hidden.has(id+'|'+s.name)+'"><i style="background:'+s.color+'"></i>'+escaped(s.name)+'</button>').join('');
+    host.innerHTML=(hasData?parts.join(''):'<div class="empty" role="status">'+escaped(active.length?empty:'No series selected')+'</div>')+
+      '<div class="legend" aria-label="Chart series">'+legend+'</div><div class="tip" hidden></div>';
+    allCharts.set(id,{indices,active,unit,left,step,gridHeight:baseline+7});
+  }
+  function renderUsers(indices,gaps) {
+    const p=get('provider').value, selected=p==='all'?[0,1,2,3]:[providers.indexOf(p)], mode=state.userMetric;
+    const activity=get('activity').value;
+    get('activity-control').hidden=mode!=='active';
+    const selectedValue=(i,c,f)=>sum(selected.map(j=>f(i,c,j)));
+    const rows=channels.map((name,c)=>series(name,colorBy[c],indices.map(i=>{
+      if(mode==='active'){
+        if(gaps&&(!ready(i,gaps)||activity!=='gpu'))return null;
+        if(activity==='gpu')return selectedValue(i,c,dailyGpu);
+        if(activity==='api')return selectedValue(i,c,dailyModelUsers);
+        return selectedValue(i,c,(day,channel,provider)=>{
+          const gpu=dailyGpu(day,channel,provider), api=dailyModelUsers(day,channel,provider);
+          return gpu+api-Math.round(Math.min(gpu,api)*.24);
+        });
+      }
+      if(mode==='new')return selectedValue(i,c,signup);
+      const baseline=Math.round(cohortBasis[c]*sum(selected.map(j=>signupShares[c][j])));
+      return baseline+sum(Array.from({length:i+1},(_,j)=>selectedValue(j,c,signup)));
+    })));
+    const last=sum(rows.map(s=>s.values.at(-1)));
+    const available=rows.some(s=>s.values.at(-1)!=null);
+    const label=mode==='new'?format(sum(rows.flatMap(s=>s.values)))+' in window':mode==='registered'?format(last)+' registered':available?format(last)+' on end date':'—';
+    get('users-summary').textContent=label;
+    chart('users-plot',indices,rows,{unit:'users',empty:activity==='gpu'?'No data for these dates':'Model API activity source pending'});
+  }
+  function renderEntity(indices,gaps) {
+    const kind=state.kind, selection=get('entity').value;
+    get('breakdown-control').hidden=selection!=='all';
+    let rows;
+    if(selection==='all') {
+      rows=get('breakdown').checked?entities[kind].map((name,j)=>series(name,colorBy[j],indices.map(i=>entityValues(i,kind)[j]),'bar')):[];
+      rows.push(series('All active instances',rows.length?'blue':'cyan',indices.map(entityTotal)));
+    } else {
+      const j=Number(selection), values=indices.map(i=>entityValues(i,kind)[j]);
+      const trend=indices.map(i=>{
+        const days=Array.from({length:Math.min(7,i+1)},(_,k)=>i-k);
+        return Math.round(sum(days.map(d=>entityValues(d,kind)[j]))/days.length);
+      });
+      rows=[series(entities[kind][j],'cyan',values,'bar'),series('7-day average','orange',trend)];
+    }
+    if(gaps)rows=rows.map(r=>({...r,values:indices.map(()=>null)}));
+    chart('entity-plot',indices,rows,{unit:'instances',stack:true,empty:'Daily active instance counts pending'});
+  }
+  function renderOps(indices,gaps) {
+    const names=['Success','Failed','Pending'], colors=['cyan','red','orange'];
+    chart('launch-plot',indices,names.map((name,j)=>series(name,colors[j],indices.map(i=>launch(i)[j]),'bar')),{unit:'launches',stack:true});
+    const occupancy=indices.map(i=>assigned(i,gaps)), lastOccupancy=newest(occupancy);
+    get('allocation-summary').textContent=lastOccupancy==null?'—':format(lastOccupancy,'%');
+    chart('allocation-plot',indices,[series('Allocated / allocatable','cyan',occupancy)],{unit:'%',small:true,empty:'No capacity sample'});
+    const failures=indices.map(i=>gaps?null:(i%18<4?2:i%12<6?1:3)), lastFailure=newest(failures);
+    get('faults-summary').textContent=lastFailure==null?'—':format(lastFailure,'cards');
+    chart('faults-plot',indices,[series('Faulty cards','orange',failures,'bar')],{unit:'cards',small:true,empty:'GPU device telemetry pending'});
+  }
+  function renderTF(indices,gaps) {
+    const mode=state.tfMetric, model=get('model').value, unit=mode==='users'?'users':mode;
+    const modelIndexes=model==='all'?[0,1,2]:[Number(model)];
+    const value=i=>{
+      const requests=models(i), users=modelUsers(i);
+      if(mode==='users')return model==='all'?allModelUsers(users):users[Number(model)];
+      if(mode==='tokens')return sum(modelIndexes.map(j=>requests[j]*([815,1140,978][j]+wave(i,45,21,j))));
+      return sum(modelIndexes.map(j=>requests[j]));
+    };
+    const values=indices.map(i=>gaps?null:value(i));
+    get('tf-summary').textContent=gaps?'—':mode==='users'?format(values.at(-1),'users')+' on end date':format(sum(values),unit)+' in window';
+    chart('tf-plot',indices,[series({users:'Model API active users',requests:'Requests',tokens:'Tokens'}[mode],'cyan',values,mode==='requests'?'bar':'line')],
+      {unit,empty:mode==='users'?'Model API activity source pending':'Daily Token Factory usage pending'});
+    const ingress=indices.map(i=>gaps?null:wave(i,72+i*.8,25,2)), egress=indices.map(i=>gaps?null:wave(i,104+i*.9,33,4));
+    chart('network-plot',indices,[series('Ingress','cyan',ingress),series('Egress','purple',egress)],{unit:'GB',empty:'Gateway network counters pending'});
+  }
+  function render() {
+    const indices=range(), gaps=get('coverage').checked;
+    renderUsers(indices,gaps);renderEntity(indices,gaps);renderOps(indices,gaps);renderTF(indices,gaps);
+  }
+  function bindSegment(id,onChange) {
+    const element=get(id);
+    element.addEventListener('click',e=>{
+      const chosen=e.target.closest('button[data-choice]');
+      if(!chosen||chosen.getAttribute('aria-pressed')==='true')return;
+      element.querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed',String(button===chosen)));
+      onChange(chosen.dataset.choice);render();
+    });
+  }
+  function populateEntities() {
+    const label=state.kind==='template'?'templates':'images';
+    get('entity').replaceChildren(new Option('All '+label,'all'),...entities[state.kind].map((name,i)=>new Option(name,String(i))));
+  }
+  bindSegment('period',v=>{state.period=v;get('start-date-control').hidden=v!=='custom';});
+  bindSegment('user-metric',v=>{state.userMetric=v;});
+  bindSegment('entity-kind',v=>{state.kind=v;populateEntities();});
+  bindSegment('tf-metric',v=>{state.tfMetric=v;});
+  ['start-date','end-date'].forEach(id=>get(id).addEventListener('change',()=>{
+    const start=get('start-date'), endDate=get('end-date');
+    if(start.value&&endDate.value&&start.value>endDate.value){
+      if(id==='start-date')endDate.value=start.value;
+      else start.value=endDate.value;
+    }
+    render();
+  }));
+  ['coverage','provider','activity','entity','breakdown','model'].forEach(id=>get(id).addEventListener('change',render));
+  document.querySelectorAll('.plot').forEach(host=>{
+    host.addEventListener('click',event=>{
+      const button=event.target.closest('[data-series]');
+      if(!button)return;
+      const key=host.id+'|'+button.dataset.series;
+      if(hidden.has(key))hidden.delete(key);else hidden.add(key);
+      render();
+      const replacement=[...host.querySelectorAll('[data-series]')].find(el=>el.dataset.series===button.dataset.series);
+      replacement?.focus({preventScroll:true});
+    });
+    host.addEventListener('pointermove',event=>{
+      const context=allCharts.get(host.id), tip=host.querySelector('.tip');
+      if(!context||!tip||!host.querySelector('svg'))return;
+      const rect=host.getBoundingClientRect(), px=event.clientX-rect.left, py=event.clientY-rect.top;
+      const i=Math.floor((px-context.left)/context.step);
+      if(i<0||i>=context.indices.length||py>context.gridHeight){tip.hidden=true;return;}
+      tip.innerHTML='<time>'+fmtDate.format(dates[context.indices[i]])+'</time>'+context.active.map(s=>
+        '<span><i style="background:'+s.color+'"></i>'+escaped(s.name)+' <b>'+format(s.values[i],context.unit)+'</b></span>').join('');
+      tip.hidden=false;
+      tip.style.left=Math.max(0,Math.min(px+10,rect.width-tip.offsetWidth-3))+'px';
+      tip.style.top=Math.max(0,Math.min(py+10,context.gridHeight-tip.offsetHeight))+'px';
+    });
+    host.addEventListener('pointerleave',()=>{const tip=host.querySelector('.tip');if(tip)tip.hidden=true;});
+  });
+  const navLinks=[...document.querySelectorAll('.product-nav a')];
+  const markProduct=id=>navLinks.forEach(a=>a.hash===('#'+id)?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current'));
+  const markLocation=()=>markProduct(location.hash==='#token-factory'?'token-factory':'radeon-cloud');
+  window.addEventListener('hashchange',markLocation);
+  get('theme').addEventListener('click',()=>{
+    const light=theme.dataset.theme!=='light';theme.dataset.theme=light?'light':'dark';
+    get('theme').textContent=light?'Dark theme':'Light theme';
+  });
+  populateEntities();
+  markLocation();
+  render();
+  let lastWidth=0;
+  new ResizeObserver(entries=>{
+    const w=entries[0].contentRect.width;
+    if(Math.abs(w-lastWidth)>1){lastWidth=w;render();}
+  }).observe(document.querySelector('main'));
+})();
 </script>
 </body>
 </html>
