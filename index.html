@@ -8,7 +8,7 @@
 <style>
 :root{color-scheme:dark;--bg:#0d0d0f;--surface:#151517;--inset:#1c1c20;--edge:#36363e;--grid:#292930;--text:#edf0f5;--muted:#a4adbd;--selected:#142b31;--cyan:#00bbda;--teal:#43c59e;--orange:#ed984f;--purple:#a996f7;--red:#f07879;--blue:#83aaff;--gray:#929caa;--nav:202px}
 :root[data-theme=light]{color-scheme:light;--bg:#f5f5f7;--surface:#fff;--inset:#f3f4f7;--edge:#d9dce4;--grid:#e6e8ed;--text:#1c222e;--muted:#505d71;--selected:#e2f1f4;--cyan:#007f97;--teal:#007d63;--orange:#9e4d12;--purple:#654cb6;--red:#af3b44;--blue:#315ab8;--gray:#69768a}
-*{box-sizing:border-box} html{scroll-behavior:smooth;scroll-padding-top:82px}
+*{box-sizing:border-box} html{scroll-behavior:smooth;scroll-padding-top:var(--anchor-offset,82px)}
 body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
 button,input,select{font:inherit;color:inherit} button,select,input[type=date]{min-height:34px;background:var(--surface);border:1px solid var(--edge);border-radius:3px;padding:5px 9px}
 button,select,input[type=date]{cursor:pointer} button:hover,select:hover{border-color:var(--cyan)}
@@ -46,15 +46,15 @@ main{max-width:1800px;width:100%;min-width:0;padding:20px 24px 32px}
 .plot{position:relative;min-width:0;min-height:195px}.plot svg{display:block;width:100%;overflow:visible}
 .chart-grid{stroke:var(--grid);stroke-width:1}.axis-text{fill:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}
 .legend{display:flex;justify-content:center;align-items:center;gap:2px 8px;flex-wrap:wrap;min-height:27px}
-.legend button{border:0;background:transparent;padding:3px 3px;min-height:25px;font-size:11px;display:inline-flex;align-items:center;gap:5px;color:var(--muted)}
+.legend button,.legend span{border:0;background:transparent;padding:3px;min-height:25px;font-size:11px;display:inline-flex;align-items:center;gap:5px;color:var(--muted)}
 .legend button[aria-pressed=false]{opacity:.48}.legend button:hover{color:var(--text)}
 .legend i,.tip i{width:8px;height:8px;border-radius:2px;flex:none}
 .tip{position:absolute;pointer-events:none;z-index:2;background:var(--inset);border:1px solid var(--edge);padding:7px 9px;min-width:125px;max-width:100%;font-size:12px;box-shadow:0 3px 12px #0003;line-height:1.35}
-.tip time{display:block;color:var(--muted);margin-bottom:4px}.tip span{display:flex;align-items:center;gap:5px;white-space:nowrap}.tip b{margin-left:auto;font-variant-numeric:tabular-nums}
+.tip time{display:block;color:var(--muted);margin-bottom:4px}.tip span{display:flex;align-items:center;gap:5px}.tip b{margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
 .empty{min-height:195px;display:grid;place-content:center;text-align:center;color:var(--muted);font-size:13px}
 .jump-back{color:var(--cyan);font-size:12px;text-decoration:none}
 @media(max-width:960px){:root{--nav:168px} main{padding-inline:16px}}
-@media(max-width:760px){.shell{display:block}.sidebar{display:none}main{padding:14px 12px 24px}.pair{grid-template-columns:minmax(0,1fr)}html{scroll-padding-top:118px}.toolbar{gap:8px}.controls{gap:5px 7px}}
+@media(max-width:760px){.shell{display:block}.sidebar{display:none}main{padding:14px 12px 24px}.pair{grid-template-columns:minmax(0,1fr)}.toolbar{gap:8px}.controls{gap:5px 7px}}
 @media(max-width:400px){.card-header{padding:9px}.card-body{padding:7px 8px 10px}.segment button{font-size:11px;padding-inline:6px}.scope{font-size:11px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
@@ -84,7 +84,7 @@ main{max-width:1800px;width:100%;min-width:0;padding:20px 24px 32px}
         <div class="segment" id="period" aria-label="History period">
           <button type="button" data-choice="7" aria-pressed="true">7 days</button><button type="button" data-choice="30" aria-pressed="false">30 days</button><button type="button" data-choice="all" aria-pressed="false">All</button><button type="button" data-choice="custom" aria-pressed="false">Custom</button>
         </div>
-        <label id="start-date-control" hidden>Start date <input type="date" id="start-date" min="2026-09-06" max="2026-12-04" value="2026-11-28"></label>
+        <label>Start date <input type="date" id="start-date" min="2026-09-06" max="2026-12-04" value="2026-11-28"></label>
         <label>End date <input type="date" id="end-date" min="2026-09-06" max="2026-12-04" value="2026-12-04"></label>
         <label><input id="coverage" type="checkbox"> Show data gaps</label>
       </div>
@@ -93,8 +93,9 @@ main{max-width:1800px;width:100%;min-width:0;padding:20px 24px 32px}
       <h2 id="rc-title">Radeon Cloud</h2>
       <article class="card" aria-labelledby="users-title">
         <div class="card-header">
-          <div class="title-row"><h3 id="users-title">Users by registration channel</h3><strong class="summary" id="users-summary" aria-live="polite"></strong></div>
+          <div class="title-row"><h3 id="users-title">User trends</h3><strong class="summary" id="users-summary" aria-live="polite"></strong></div>
           <div class="controls">
+            <label>Channel <select id="channel"><option value="all">All channels</option></select></label>
             <label class="row">Provider <select id="provider"><option value="all">All providers</option><option value="github">GitHub</option><option value="portal">Portal SSO</option><option value="modelscope">ModelScope</option><option value="email">Email</option></select></label>
             <div class="segment" id="user-metric" aria-label="User metric">
               <button type="button" data-choice="new" aria-pressed="true">New registrations</button><button type="button" data-choice="registered" aria-pressed="false">Registered total</button><button type="button" data-choice="active" aria-pressed="false">Active users</button>
@@ -173,11 +174,11 @@ main{max-width:1800px;width:100%;min-width:0;padding:20px 24px 32px}
     template:['ROCm Workshop','PyTorch Quickstart','Inference Starter','Other templates'],
     image:['ROCm PyTorch','Jupyter Base','vLLM Runtime','Other images'],
   };
-  const state = {period:'7',userMetric:'new',kind:'template',tfMetric:'requests'};
+  const state = {from:count-7,to:count-1,userMetric:'new',kind:'template',tfMetric:'requests'};
   const hidden = new Set(), allCharts = new Map();
   const sum = values => values.reduce((a,b)=>a+(b??0),0);
-  const format = (value,unit='') => value==null ? '—' :
-    (value>=10000 ? short.format(value) : nFmt.format(value)) + (unit==='%' ? '%' : unit ? ' '+unit : '');
+  const format = (value,unit='',compact=true) => value==null ? '—' :
+    (compact&&value>=10000 ? short.format(value) : nFmt.format(value)) + (unit==='%' ? '%' : unit ? ' '+unit : '');
   const escaped = input => String(input).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
   const colorBy = ['cyan','teal','orange','gray'];
   const wobble = (i,seed) => ((i*13+seed*23+i*i*3)%19)/19;
@@ -202,19 +203,27 @@ main{max-width:1800px;width:100%;min-width:0;padding:20px 24px 32px}
     return Math.round(total*(offset+shares[c]*signupShares[c][p]))-Math.round(total*offset);
   };
   const launch = i => [wave(i,149+i*.66,34,3),wave(i,13,7,5),wave(i,9,6,7)];
-  const newest = values => values.filter(v=>v!=null).at(-1);
   const assigned = (i,gaps) => gaps && (i<count-7||i===count-4) ? null : wave(i,70,8,4);
   const ready = (i,gaps) => !gaps || (i>=count-36 && i!==count-4);
-  function dateIndex(id, fallback) {
-    const date=Date.parse(get(id).value+'T00:00:00Z');
-    return Number.isFinite(date)?Math.min(count-1,Math.max(0,Math.round((date-dates[0])/dayMs))):fallback;
+  function syncDates() {
+    get('start-date').value=new Date(dates[state.from]).toISOString().slice(0,10);
+    get('end-date').value=new Date(dates[state.to]).toISOString().slice(0,10);
   }
   function range() {
-    const to=dateIndex('end-date',count-1);
-    let from=0;
-    if(state.period==='custom')from=Math.min(to,dateIndex('start-date',0));
-    else if(state.period!=='all')from=Math.max(0,to-Number(state.period)+1);
-    return Array.from({length:to-from+1},(_,k)=>from+k);
+    return Array.from({length:state.to-state.from+1},(_,k)=>state.from+k);
+  }
+  function periodTrend(values) {
+    if(values.length<2)return values;
+    const midpoint=(values.length-1)/2, mean=sum(values)/values.length;
+    const squaredDistance=sum(values.map((_,i)=>(i-midpoint)**2));
+    const slope=sum(values.map((value,i)=>(i-midpoint)*(value-mean)))/squaredDistance;
+    return values.map((_,i)=>Math.max(0,Math.round(mean+(i-midpoint)*slope)));
+  }
+  function latestSample(values,indices,unit) {
+    const position=values.findLastIndex(value=>value!=null);
+    if(position<0)return '—';
+    const formatted=format(values[position],unit);
+    return position===values.length-1?formatted:formatted+' · '+fmtDate.format(dates[indices[position]]);
   }
   const series = (name,color,values,style='line')=>({name,color:palette[color],values,style});
   function yMax(value, bounded) {
@@ -227,27 +236,34 @@ main{max-width:1800px;width:100%;min-width:0;padding:20px 24px 32px}
   function chart(id,indices,sets,opts={}) {
     const host=get(id), width=host.clientWidth;
     if(width<100)return;
-    const {unit='',stack=false,small=false,empty='No data for these dates'}=opts;
-    const active=sets.filter(s=>!hidden.has(id+'|'+s.name));
+    const {unit='',stack=false,small=false,empty='No data for these dates',legendScope=id}=opts;
+    const isVisible = entry => sets.length===1 || !hidden.has(legendScope+'|'+entry.name);
+    const active=sets.filter(isVisible), bars=active.filter(s=>s.style==='bar'), lines=active.filter(s=>s.style==='line');
     const height=small?172:230, left=width<370?40:51, right=12, top=24, baseline=height-28, usable=width-left-right;
     const step=usable/Math.max(1,indices.length), x=i=>left+(i+.5)*step;
     const max=Math.max(0,...indices.map((_,i)=>stack?
-      Math.max(sum(active.filter(s=>s.style==='bar').map(s=>s.values[i])),...active.filter(s=>s.style!=='bar').map(s=>s.values[i]??0)):
+      Math.max(sum(bars.map(s=>s.values[i])),...lines.map(s=>s.values[i]??0)):
       Math.max(0,...active.map(s=>s.values[i]??0))));
     const cap=yMax(max,unit==='%'), y=v=>baseline-v/cap*(baseline-top);
     const hasData=active.some(s=>s.values.some(v=>v!=null));
-    const parts=['<svg width="'+width+'" height="'+height+'" role="img" aria-label="'+escaped(id.replace('-plot','')+' trend in '+(unit||'counts'))+'">'];
+    const title=get(host.closest('.card').getAttribute('aria-labelledby')).textContent;
+    const firstDate=fmtDate.format(dates[indices[0]]), lastDate=fmtDate.format(dates[indices.at(-1)]);
+    const parts=['<svg width="'+width+'" height="'+height+'" role="img" aria-label="'+escaped(title+', '+firstDate+' to '+lastDate)+'">'];
     if(unit&&unit!=='%')parts.push('<text class="axis-text" x="'+left+'" y="12">'+escaped(unit)+'</text>');
     for(let t=0;t<=4;t++){
       const value=cap*t/4, yy=y(value);
       parts.push('<line class="chart-grid" x1="'+left+'" y1="'+yy+'" x2="'+(width-right)+'" y2="'+yy+'"/>',
         '<text class="axis-text" x="'+(left-7)+'" y="'+(yy+4)+'" text-anchor="end">'+short.format(value)+(unit==='%'?'%':'')+'</text>');
     }
-    const stride=Math.max(1,Math.ceil((width<440?53:66)*indices.length/usable));
+    const lastIndex=indices.length-1;
+    const tickStride=Math.ceil((width<440?53:66)/step);
+    const tickSteps=lastIndex?Math.max(1,Math.floor(lastIndex/tickStride)):0;
+    const ticks=new Set(tickSteps?Array.from({length:tickSteps+1},(_,i)=>Math.round(i*lastIndex/tickSteps)):[0]);
     indices.forEach((i,k)=>{
-      if(k%stride===0)parts.push('<text class="axis-text" x="'+x(k)+'" y="'+(height-8)+'" text-anchor="middle">'+fmtDate.format(dates[i])+'</text>');
+      const labelX=Math.min(width-24,Math.max(24,x(k)));
+      if(ticks.has(k))parts.push('<text class="axis-text" x="'+labelX+'" y="'+(height-8)+'" text-anchor="middle">'+fmtDate.format(dates[i])+'</text>');
       let accumulated=0;
-      active.filter(s=>s.style==='bar').forEach(s=>{
+      bars.forEach(s=>{
         const value=s.values[k];
         if(value==null)return;
         const offset=stack?accumulated:0, bar=y(offset)-y(offset+value), bw=Math.max(1,Math.min(72,step*.67));
@@ -255,45 +271,60 @@ main{max-width:1800px;width:100%;min-width:0;padding:20px 24px 32px}
         if(stack)accumulated+=value;
       });
     });
-    active.filter(s=>s.style!=='bar').forEach(s=>{
+    lines.forEach(s=>{
       let previous=false, path='';
       s.values.forEach((value,i)=>{
         if(value==null){previous=false;return;}
-        path+=(previous?' L':' M')+x(i)+' '+y(value);previous=true;
-        if(indices.length<=30)parts.push('<circle cx="'+x(i)+'" cy="'+y(value)+'" r="'+(indices.length>10?2:3)+'" fill="'+s.color+'"/>');
+        path+=(previous?' L':' M')+x(i)+' '+y(value);
+        if(indices.length<=30||(!previous&&s.values[i+1]==null))parts.push('<circle cx="'+x(i)+'" cy="'+y(value)+'" r="'+(indices.length>10?2:3)+'" fill="'+s.color+'"/>');
+        previous=true;
       });
       parts.push('<path d="'+path+'" fill="none" stroke="'+s.color+'" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>');
     });
     parts.push('</svg>');
-    const legend = sets.map(s=>'<button type="button" data-series="'+escaped(s.name)+'" aria-pressed="'+!hidden.has(id+'|'+s.name)+'"><i style="background:'+s.color+'"></i>'+escaped(s.name)+'</button>').join('');
+    const legend = sets.map(s=>{
+      const label='<i style="background:'+s.color+'"></i>'+escaped(s.name);
+      if(sets.length===1)return '<span>'+label+'</span>';
+      return '<button type="button" data-series="'+escaped(s.name)+'" aria-pressed="'+isVisible(s)+'">'+label+'</button>';
+    }).join('');
     host.innerHTML=(hasData?parts.join(''):'<div class="empty" role="status">'+escaped(active.length?empty:'No series selected')+'</div>')+
       '<div class="legend" aria-label="Chart series">'+legend+'</div><div class="tip" hidden></div>';
-    allCharts.set(id,{indices,active,unit,left,step,gridHeight:baseline+7});
+    allCharts.set(id,{indices,active,unit,left,step,legendScope,gridHeight:baseline+7});
   }
   function renderUsers(indices,gaps) {
-    const p=get('provider').value, selected=p==='all'?[0,1,2,3]:[providers.indexOf(p)], mode=state.userMetric;
+    const provider=get('provider'), channel=get('channel'), mode=state.userMetric;
+    const selectedProviders=provider.value==='all'?providers.map((_,i)=>i):[providers.indexOf(provider.value)];
+    const selectedChannels=channel.value==='all'?channels.map((_,i)=>i):[Number(channel.value)];
+    const cells=selectedChannels.flatMap(c=>selectedProviders.map(p=>[c,p]));
+    const total=(i,measure)=>sum(cells.map(([c,p])=>measure(i,c,p)));
     const activity=get('activity').value;
     get('activity-control').hidden=mode!=='active';
-    const selectedValue=(i,c,f)=>sum(selected.map(j=>f(i,c,j)));
-    const rows=channels.map((name,c)=>series(name,colorBy[c],indices.map(i=>{
-      if(mode==='active'){
+    let values;
+    if(mode==='registered'){
+      let cumulative=sum(cells.map(([c,p])=>{
+        const before=sum(signupShares[c].slice(0,p));
+        return Math.round(cohortBasis[c]*(before+signupShares[c][p]))-Math.round(cohortBasis[c]*before);
+      })) + sum(Array.from({length:indices[0]},(_,i)=>total(i,signup)));
+      values=indices.map(i=>cumulative+=total(i,signup));
+    } else if(mode==='new'){
+      values=indices.map(i=>total(i,signup));
+    } else {
+      const combined=(i,c,p)=>{
+        const gpu=dailyGpu(i,c,p), api=dailyModelUsers(i,c,p);
+        return gpu+api-Math.round(Math.min(gpu,api)*.24);
+      };
+      const measure={gpu:dailyGpu,api:dailyModelUsers,both:combined}[activity];
+      values=indices.map(i=>{
         if(gaps&&(!ready(i,gaps)||activity!=='gpu'))return null;
-        if(activity==='gpu')return selectedValue(i,c,dailyGpu);
-        if(activity==='api')return selectedValue(i,c,dailyModelUsers);
-        return selectedValue(i,c,(day,channel,provider)=>{
-          const gpu=dailyGpu(day,channel,provider), api=dailyModelUsers(day,channel,provider);
-          return gpu+api-Math.round(Math.min(gpu,api)*.24);
-        });
-      }
-      if(mode==='new')return selectedValue(i,c,signup);
-      const baseline=Math.round(cohortBasis[c]*sum(selected.map(j=>signupShares[c][j])));
-      return baseline+sum(Array.from({length:i+1},(_,j)=>selectedValue(j,c,signup)));
-    })));
-    const last=sum(rows.map(s=>s.values.at(-1)));
-    const available=rows.some(s=>s.values.at(-1)!=null);
-    const label=mode==='new'?format(sum(rows.flatMap(s=>s.values)))+' in window':mode==='registered'?format(last)+' registered':available?format(last)+' on end date':'—';
+        return total(i,measure);
+      });
+    }
+    const last=values.at(-1);
+    const label=mode==='new'?format(sum(values))+' in window':mode==='registered'?format(last)+' registered':last==null?'—':format(last)+' on end date';
+    const selection=[channel,provider].filter(select=>select.value!=='all').map(select=>select.selectedOptions[0].textContent);
     get('users-summary').textContent=label;
-    chart('users-plot',indices,rows,{unit:'users',empty:activity==='gpu'?'No data for these dates':'Model API activity source pending'});
+    chart('users-plot',indices,[series(selection.join(' · ')||'Total','cyan',values)],
+      {unit:'users',empty:activity==='gpu'?'No data for these dates':'Model API activity source pending'});
   }
   function renderEntity(indices,gaps) {
     const kind=state.kind, selection=get('entity').value;
@@ -304,23 +335,20 @@ main{max-width:1800px;width:100%;min-width:0;padding:20px 24px 32px}
       rows.push(series('All active instances',rows.length?'blue':'cyan',indices.map(entityTotal)));
     } else {
       const j=Number(selection), values=indices.map(i=>entityValues(i,kind)[j]);
-      const trend=indices.map(i=>{
-        const days=Array.from({length:Math.min(7,i+1)},(_,k)=>i-k);
-        return Math.round(sum(days.map(d=>entityValues(d,kind)[j]))/days.length);
-      });
-      rows=[series(entities[kind][j],'cyan',values,'bar'),series('7-day average','orange',trend)];
+      rows=[series(entities[kind][j],'cyan',values,'bar'),series('Period trend','orange',periodTrend(values))];
     }
     if(gaps)rows=rows.map(r=>({...r,values:indices.map(()=>null)}));
-    chart('entity-plot',indices,rows,{unit:'instances',stack:true,empty:'Daily active instance counts pending'});
+    chart('entity-plot',indices,rows,
+      {unit:'instances',stack:true,empty:'Daily active instance counts pending',legendScope:'entity|'+kind+'|'+selection});
   }
   function renderOps(indices,gaps) {
     const names=['Success','Failed','Pending'], colors=['cyan','red','orange'];
     chart('launch-plot',indices,names.map((name,j)=>series(name,colors[j],indices.map(i=>launch(i)[j]),'bar')),{unit:'launches',stack:true});
-    const occupancy=indices.map(i=>assigned(i,gaps)), lastOccupancy=newest(occupancy);
-    get('allocation-summary').textContent=lastOccupancy==null?'—':format(lastOccupancy,'%');
+    const occupancy=indices.map(i=>assigned(i,gaps));
+    get('allocation-summary').textContent=latestSample(occupancy,indices,'%');
     chart('allocation-plot',indices,[series('Allocated / allocatable','cyan',occupancy)],{unit:'%',small:true,empty:'No capacity sample'});
-    const failures=indices.map(i=>gaps?null:(i%18<4?2:i%12<6?1:3)), lastFailure=newest(failures);
-    get('faults-summary').textContent=lastFailure==null?'—':format(lastFailure,'cards');
+    const failures=indices.map(i=>gaps?null:(i%18<4?2:i%12<6?1:3));
+    get('faults-summary').textContent=latestSample(failures,indices,'cards');
     chart('faults-plot',indices,[series('Faulty cards','orange',failures,'bar')],{unit:'cards',small:true,empty:'GPU device telemetry pending'});
   }
   function renderTF(indices,gaps) {
@@ -343,12 +371,17 @@ main{max-width:1800px;width:100%;min-width:0;padding:20px 24px 32px}
     const indices=range(), gaps=get('coverage').checked;
     renderUsers(indices,gaps);renderEntity(indices,gaps);renderOps(indices,gaps);renderTF(indices,gaps);
   }
+  function selectChoice(element,choice) {
+    element.querySelectorAll('button[data-choice]').forEach(button=>{
+      button.setAttribute('aria-pressed',String(button.dataset.choice===choice));
+    });
+  }
   function bindSegment(id,onChange) {
     const element=get(id);
     element.addEventListener('click',e=>{
       const chosen=e.target.closest('button[data-choice]');
       if(!chosen||chosen.getAttribute('aria-pressed')==='true')return;
-      element.querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed',String(button===chosen)));
+      selectChoice(element,chosen.dataset.choice);
       onChange(chosen.dataset.choice);render();
     });
   }
@@ -356,24 +389,33 @@ main{max-width:1800px;width:100%;min-width:0;padding:20px 24px 32px}
     const label=state.kind==='template'?'templates':'images';
     get('entity').replaceChildren(new Option('All '+label,'all'),...entities[state.kind].map((name,i)=>new Option(name,String(i))));
   }
-  bindSegment('period',v=>{state.period=v;get('start-date-control').hidden=v!=='custom';});
+  bindSegment('period',v=>{
+    if(v!=='custom')state.from=v==='all'?0:Math.max(0,state.to-Number(v)+1);
+    syncDates();
+  });
   bindSegment('user-metric',v=>{state.userMetric=v;});
   bindSegment('entity-kind',v=>{state.kind=v;populateEntities();});
   bindSegment('tf-metric',v=>{state.tfMetric=v;});
   ['start-date','end-date'].forEach(id=>get(id).addEventListener('change',()=>{
-    const start=get('start-date'), endDate=get('end-date');
-    if(start.value&&endDate.value&&start.value>endDate.value){
-      if(id==='start-date')endDate.value=start.value;
-      else start.value=endDate.value;
+    const dateInput=get(id), index=(dateInput.valueAsNumber-dates[0])/dayMs;
+    if(!Number.isInteger(index)||index<0||index>=count){syncDates();return;}
+    if(id==='start-date'){
+      state.from=index;
+      state.to=Math.max(state.to,index);
+    } else {
+      state.to=index;
+      state.from=Math.min(state.from,index);
     }
+    selectChoice(get('period'),'custom');
+    syncDates();
     render();
   }));
-  ['coverage','provider','activity','entity','breakdown','model'].forEach(id=>get(id).addEventListener('change',render));
+  ['coverage','channel','provider','activity','entity','breakdown','model'].forEach(id=>get(id).addEventListener('change',render));
   document.querySelectorAll('.plot').forEach(host=>{
     host.addEventListener('click',event=>{
       const button=event.target.closest('[data-series]');
       if(!button)return;
-      const key=host.id+'|'+button.dataset.series;
+      const key=allCharts.get(host.id).legendScope+'|'+button.dataset.series;
       if(hidden.has(key))hidden.delete(key);else hidden.add(key);
       render();
       const replacement=[...host.querySelectorAll('[data-series]')].find(el=>el.dataset.series===button.dataset.series);
@@ -386,7 +428,7 @@ main{max-width:1800px;width:100%;min-width:0;padding:20px 24px 32px}
       const i=Math.floor((px-context.left)/context.step);
       if(i<0||i>=context.indices.length||py>context.gridHeight){tip.hidden=true;return;}
       tip.innerHTML='<time>'+fmtDate.format(dates[context.indices[i]])+'</time>'+context.active.map(s=>
-        '<span><i style="background:'+s.color+'"></i>'+escaped(s.name)+' <b>'+format(s.values[i],context.unit)+'</b></span>').join('');
+        '<span><i style="background:'+s.color+'"></i>'+escaped(s.name)+' <b>'+format(s.values[i],context.unit,false)+'</b></span>').join('');
       tip.hidden=false;
       tip.style.left=Math.max(0,Math.min(px+10,rect.width-tip.offsetWidth-3))+'px';
       tip.style.top=Math.max(0,Math.min(py+10,context.gridHeight-tip.offsetHeight))+'px';
@@ -401,7 +443,13 @@ main{max-width:1800px;width:100%;min-width:0;padding:20px 24px 32px}
     const light=theme.dataset.theme!=='light';theme.dataset.theme=light?'light':'dark';
     get('theme').textContent=light?'Dark theme':'Light theme';
   });
+  get('channel').append(...channels.map((name,i)=>new Option(name,String(i))));
   populateEntities();
+  syncDates();
+  const toolbar=document.querySelector('.toolbar');
+  const syncAnchorOffset=()=>theme.style.setProperty('--anchor-offset',(toolbar.offsetHeight+10)+'px');
+  syncAnchorOffset();
+  new ResizeObserver(syncAnchorOffset).observe(toolbar);
   markLocation();
   render();
   let lastWidth=0;
